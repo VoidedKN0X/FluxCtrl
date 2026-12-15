@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press on FluxCtrl's icon: Chats, Communities and Inbox (the Linux app's app-grid actions). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="chats" android:enabled="true" android:icon="@drawable/ic_shortcut_chat" android:shortcutShortLabel="@string/tab_chats">
+        <intent android:action="com.vknxworks.fluxctrl.OPEN" android:targetPackage="@string/package_name" android:targetClass="com.vknxworks.fluxctrl.MainActivity">
+            <extra android:name="target" android:value="chats" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="communities" android:enabled="true" android:icon="@drawable/ic_shortcut_group" android:shortcutShortLabel="@string/tab_communities">
+        <intent android:action="com.vknxworks.fluxctrl.OPEN" android:targetPackage="@string/package_name" android:targetClass="com.vknxworks.fluxctrl.MainActivity">
+            <extra android:name="target" android:value="communities" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="inbox" android:enabled="true" android:icon="@drawable/ic_shortcut_at" android:shortcutShortLabel="@string/tab_inbox">
+        <intent android:action="com.vknxworks.fluxctrl.OPEN" android:targetPackage="@string/package_name" android:targetClass="com.vknxworks.fluxctrl.MainActivity">
+            <extra android:name="target" android:value="inbox" />
+        </intent>
+    </shortcut>
+</shortcuts>

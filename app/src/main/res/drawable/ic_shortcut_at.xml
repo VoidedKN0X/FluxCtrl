@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher shortcut icon (Material Design Icons "at", Apache-2.0) on FluxCtrl's green. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:fillColor="#FF4ADE80" android:pathData="M24,0a24,24 0,1 1,0 48a24,24 0,1 1,0 -48z" />
+    <group android:translateX="12" android:translateY="12">
+        <path android:fillColor="#FF232428" android:pathData="M17.12,14.33C17.62,13.33 18,12.21 18,11C18,7.69 15.31,5 12,5C8.69,5 6,7.69 6,11C6,14.31 8.69,17 12,17C13.23,17 14.36,16.62 15.31,16L16.77,17.46C15.42,18.42 13.78,19 12,19C7.58,19 4,15.42 4,11C4,6.58 7.58,3 12,3C16.42,3 20,6.58 20,11C20,13.17 19.15,15.14 17.77,16.58L17.12,14.33M12,9A2,2 0 0,0 10,11A2,2 0 0,0 12,13A2,2 0 0,0 14,11A2,2 0 0,0 12,9M12,15A4,4 0 0,1 8,11A4,4 0 0,1 12,7C13.22,7 14.31,7.55 15.04,8.41L15.5,8H17V14.5C17,15.33 17.67,16 18.5,16C19.33,16 20,15.33 20,14.5V11H22V14.5C22,16.43 20.43,18 18.5,18C17.4,18 16.42,17.5 15.78,16.7C14.76,17.5 13.44,18 12,18" />
+    </group>
+</vector>

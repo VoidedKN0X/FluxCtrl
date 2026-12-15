@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Your Fluxer server (its API, Gateway and media addresses) and, during a call, its LiveKit server; nothing else:
+         no analytics, no other servers. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Reconnects at once when the phone gets a network back, and "Load pictures: not on mobile data". -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Notifications for messages your notification settings say should notify, and ringing calls; asked for after
+         you sign in. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- "Run in the background" (on by default, like FluxCtrl for Linux's "Stay connected"): without Google's push,
+         FluxCtrl keeps its own Gateway connection open, which Android only allows from a foreground service. This
+         is the type for uses that fit none of Android's ready-made ones. Off: no service at all. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <!-- After a restart, the background connection comes back while "Run in the background" is on (the Linux app's
+         autostart at login). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Calls (voice and video through Fluxer's LiveKit servers): the microphone, and the camera when you turn it on.
+         Both are asked for only when a call starts (the camera only when you switch it on). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- Calls play through the loudspeaker in the phone's communication mode (echo cancellation). -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- A call keeps its microphone while the call screen isn't in front or the screen is off (a foreground service of
+         the microphone type, only during a call). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Fingerprint unlock for the app lock: lets FluxCtrl ask Android for its own fingerprint prompt and check
+         whether the phone has a strong fingerprint sensor. Without it the fingerprint option never shows. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.USE_FINGERPRINT" tools:node="remove" />
+    <!-- Hides other apps' floating windows over the lock and PIN screens, the sign-in page and destructive
+         confirmations only. Install-time permission, no prompt. -->
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+
+    <!-- intentMatchingFlags (Android 16+): other apps can only start FluxCtrl with an intent that matches its
+         filters (the launcher and its shortcuts). -->
+    <application
+        android:name=".FluxCtrlApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:enableOnBackInvokedCallback="true"
+        android:intentMatchingFlags="enforceIntentFilter"
+        android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.FluxCtrl">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- The launcher shortcuts' action (res/xml/shortcuts.xml: Chats, Communities, Inbox), so they match a filter. -->
+            <intent-filter>
+                <action android:name="com.vknxworks.fluxctrl.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <!-- "Run in the background": the Gateway connection for notifications. Only runs while that switch and
+             notifications are on and you're signed in. Never exported. -->
+        <service
+            android:name=".notify.BackgroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the user's own Fluxer Gateway connection open for message and call notifications, without Google push" />
+        </service>
+
+        <!-- The call screen: a web view running the bundled LiveKit call page (as FluxCtrl for Linux's call window). Its
+             own task, so Back keeps the call going; never exported. -->
+        <activity
+            android:name=".call.CallActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation|density|uiMode"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="${applicationId}.call"
+            android:excludeFromRecents="false"
+            android:theme="@style/Theme.FluxCtrl" />
+
+        <!-- Keeps the microphone during a call while the call screen isn't in front. Only during a call; never exported. -->
+        <service
+            android:name=".call.CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- After the phone restarts (or FluxCtrl is updated), the background connection comes back while it's turned
+             on. Only Android itself can send these broadcasts. -->
+        <receiver
+            android:name=".notify.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Mark as read, Reply and Decline on FluxCtrl's own notifications. Never exported. -->
+        <receiver
+            android:name=".notify.ActionReceiver"
+            android:exported="false" />
+
+        <!-- AndroidX's profile installer receiver lets other apps ask FluxCtrl to write or skip its ART profile; it
+             isn't needed, so leave it out. -->
+        <receiver
+            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+            tools:node="remove" />
+
+        <!-- No downloadable emoji font: don't let androidx.emoji2 look one up from a font provider
+             at start-up. Emoji are drawn with the phone's own emoji font instead. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                tools:node="remove" />
+        </provider>
+    </application>
+</manifest>

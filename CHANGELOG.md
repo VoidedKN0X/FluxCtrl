@@ -1,0 +1,23 @@
+# Changelog
+
+What changed in each FluxCtrl release. Every release on the [Releases page](https://github.com/VoidedKN0X/FluxCtrl/releases) also lists the exact changes in that build.
+
+To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
+
+## v0.1.0 (2026-12-15)
+
+The first Android version of FluxCtrl, the Ctrl series' native client for Fluxer, the free and open chat platform (until now only on Linux phones).
+
+### New
+- **Sign in** on fluxer.com or any self-hosted Fluxer: email or username and password, Fluxer's proof-of-work check solved on the phone by itself, a second factor with an authenticator or backup code, approving a sign-in from a new place by email, creating an account and a password reset email. The sign-in is sealed on the phone, and **Sign out** ends it on the server.
+- **Chats** (direct messages and groups, pinned ones on top, with the latest message and "typing…"), **Friends** (requests, waiting, blocked, add by username), new conversations and groups; **Communities** in your folders' order with categories, threads, forums, link and voice channels (who's there), unread and mention counts, mutes, invite links, joining and leaving.
+- **Messages** with Fluxer's markdown, mentions, custom emoji, timestamps, replies, forwarded and system messages, pictures, videos, audio and files, link previews, stickers, polls and reactions; older messages load as you scroll up, with a "New" line and Jump to present.
+- **Reply**, **Edit**, **Delete**, **Copy**, **Pin**, **Start a thread**, **Mark unread** and **Save**; files (optionally as spoilers); suggestions for @people, roles, #channels and :emoji:; typing indicators (can be turned off).
+- **Member lists**, **profiles** (with your note, Call, friend requests and Block), **pinned messages**, **search** (channel, community or everywhere; pictures, files, links), **threads** and **forum posts**; the **Inbox** with your mentions and saved messages.
+- **Voice and video calls** in direct messages, groups and voice channels through the server's LiveKit, in the same call screen as FluxCtrl for Linux (LiveKit's own client in a web view): cameras or initials, who's speaking, microphone, camera (front/back), speaker, leave. Incoming calls ring with **Answer** and **Decline**; a call keeps going in the background. The microphone and camera are asked for only when a call needs them.
+- **Status** and **custom status**.
+- **Notifications** that follow your notification settings on the server, one per channel with **Mark as read** and **Reply**, gone once you've read it anywhere. Change those settings from the community, channel and conversation screens.
+- **Run in the background** (on by default): FluxCtrl's own connection keeps notifications and calls coming without Google, waking only for the Gateway's heartbeat.
+- Launcher shortcuts for Chats, Communities and Inbox.
+- **Settings backup** in the same format as FluxCtrl for Linux, the **app lock** with PIN and fingerprint (notification text and Reply hidden while locked), **Hide in screenshots** and **Hide in recent apps**.
+- English, Dutch, French and German.

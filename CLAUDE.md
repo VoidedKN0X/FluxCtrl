@@ -10,12 +10,15 @@ Native client for Fluxer (the free and open chat platform; fluxer.com and self-h
   - `Instance.kt` (`/.well-known/fluxer`), `Altcha.kt` (ALTCHA v2 PBKDF2 proof of work, multi-threaded), `Rest.kt` + `Api.kt` (`{api}/v1`, headers, ALTCHA retry, 429 waits, multipart uploads, sign-in calls), `Gateway.kt` (JSON, heartbeats, resume within 55 s, ops 3/4/8/14, opcode 12 errors, background identify without typing/presence).
 - `data/Session.kt` (session.rs: the signed-in session, applied on the main thread; `rev` drives Compose), `data/Calls.kt` (call.rs: voice state, LiveKit grant, peer-to-peer move, page events), `data/Account.kt` (server + token sealed with the data key), `data/Images.kt`, `data/settings/`.
 - `call/`: `CallActivity` (WebView serving `assets/call/` from https://appassets.androidplatform.net with a CSP limited to the grant's LiveKit host; `call.js`/`call.css` are FluxCtrl-Linux's `data/call/` unchanged, `android.js` maps `window.webkit.messageHandlers.flux` to the `fluxAndroid` bridge), `CallService` (microphone FGS, only during a call).
+- `data/Push.kt` + `data/flux/WebPush.kt`: push through UnifiedPush (Linux's push through ntfy), the AND_2 protocol spoken directly (the connector library pulls Google's Tink), RFC 8291 decryption with the platform's crypto; `notify/PushReceiver` (exported, token-checked).
 - `notify/`: `Notifier` (channels: mentions+DMs high, messages, calls with ringtone, ongoing call, service), `BackgroundService` (specialUse FGS, only while Run in the background + notifications + signed in), `BootReceiver`, `ActionReceiver` (Mark as read, Reply, Decline).
 - `ui/`: `home/` (Chats, Communities, Inbox tabs), `screens/` (community, forum/threads, members, pins, search, friends/people, profile, notification settings, viewer), `chat/` (ChatScreen, MessageItem, RichText, Composer, Actions), `signin/` (server, sign-in, second factor, email approval, register), `settings/`.
 
 ## Hard rules
 
 - Never log in with a real account or contact real users while developing. Use `tools/fluxmock.py` (made-up data, 127.0.0.1 only; emulator: `http://10.0.2.2:<port>`, `tester` / `test-password`). Debug builds only allow cleartext to 10.0.2.2/127.0.0.1 (`src/debug/res/xml/network_security_config.xml`) and have the `--es server/login/password` sign-in hook; release builds have neither.
+- Trust anchors: system and user CAs (`res/xml/network_security_config.xml`), HTTPS only in release.
+- Back from a pushed screen goes through `Navigator.back()`, which never pops the root or during a transition (rapid Back once left a blank tab; `tools/check-rapid-back.sh`).
 - Background work only with "Run in the background" on (and notifications, and signed in); no wake locks; without it the Gateway closes a minute after the app leaves the screen. The call service runs only during a call.
 - Microphone and camera are requested only when a call starts (camera only when turned on in the call). The call page may reach nothing but the grant's LiveKit server.
 - **Google-free**, telemetry-free. arm64-v8a only (`-Pctrl.emulatorAbi=x86_64` for local emulator tests only).

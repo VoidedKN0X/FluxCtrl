@@ -91,3 +91,29 @@ class ActionReceiver : BroadcastReceiver() {
         const val KEY_REPLY = "reply"
     }
 }
+
+/**
+ * Broadcasts from the UnifiedPush distributor (exported: the distributor is another app). Only the registration token
+ * FluxCtrl gave the distributor is accepted, and a push only shows when it opens with FluxCtrl's own key.
+ */
+class PushReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val p = context.container.push
+        val token = intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_TOKEN) ?: return
+        when (intent.action) {
+            com.vknxworks.fluxctrl.data.Push.ACTION_NEW_ENDPOINT -> intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_ENDPOINT)?.let { p.onNewEndpoint(token, it) }
+            com.vknxworks.fluxctrl.data.Push.ACTION_MESSAGE -> {
+                // Debug builds only: a base64 body (adb can't send byte arrays) for the emulator test.
+                val debug = if (com.vknxworks.fluxctrl.BuildConfig.DEBUG) intent.getStringExtra("b64")?.let { java.util.Base64.getDecoder().decode(it) } else null
+                if (debug != null && intent.getBooleanExtra("debug", false)) {
+                    p.debugMessage(debug)
+                    return
+                }
+                val bytes = intent.getByteArrayExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_BYTES) ?: debug ?: return
+                p.onMessage(token, bytes, intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_MESSAGE_ID))
+            }
+            com.vknxworks.fluxctrl.data.Push.ACTION_UNREGISTERED -> p.onUnregistered(token)
+            com.vknxworks.fluxctrl.data.Push.ACTION_FAILED -> p.onFailed(token, intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_MESSAGE).orEmpty())
+        }
+    }
+}

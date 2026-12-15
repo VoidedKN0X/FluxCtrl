@@ -18,6 +18,8 @@ The first Android version of FluxCtrl, the Ctrl series' native client for Fluxer
 - **Status** and **custom status**.
 - **Notifications** that follow your notification settings on the server, one per channel with **Mark as read** and **Reply**, gone once you've read it anywhere. Change those settings from the community, channel and conversation screens.
 - **Run in the background** (on by default): FluxCtrl's own connection keeps notifications and calls coming without Google, waking only for the Gateway's heartbeat.
+- **Push through UnifiedPush** (off by default), FluxCtrl for Linux's push through ntfy: Fluxer's encrypted Web Push through a distributor app such as ntfy, with nothing running in the background.
 - Launcher shortcuts for Chats, Communities and Inbox.
 - **Settings backup** in the same format as FluxCtrl for Linux, the **app lock** with PIN and fingerprint (notification text and Reply hidden while locked), **Hide in screenshots** and **Hide in recent apps**.
+- Connections to self-hosted servers with their own certificate authority (installed on the phone).
 - English, Dutch, French and German.

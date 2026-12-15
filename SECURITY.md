@@ -28,7 +28,8 @@ FluxCtrl talks only to the Fluxer server you sign in to (and its LiveKit call se
 - FluxCtrl acting on your account without you doing something (beyond keeping the connection alive and marking what you read as read)
 - Ways around the app lock, notification text or Reply showing while it's locked, or protected screens showing up in screenshots when they shouldn't
 - Another app on the phone being able to read FluxCtrl's data, start its background connection or a call, or make it do something you didn't ask for
-- Weaknesses in the app lock PIN or in how the sign-in is sealed
+- Pushes that FluxCtrl shows without them being encrypted for its own key, or another app registering or unregistering FluxCtrl's push
+- Weaknesses in the app lock PIN or in how the sign-in or the push keys are sealed
 - Anything that lets someone run code or read files they shouldn't
 
 ## How releases are protected

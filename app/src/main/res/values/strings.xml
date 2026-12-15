@@ -569,4 +569,14 @@
     <string name="signed_out_notification">You were signed out. Open FluxCtrl to sign in again.</string>
     <string name="message_too_long">Messages can be at most %1$d characters here.</string>
     <string name="file_too_big_for_server">%1$s is bigger than this server allows (%2$s).</string>
+    <string name="with_app_closed">With FluxCtrl closed</string>
+    <string name="stay_connected">Stay connected</string>
+    <string name="push_unifiedpush">Push through UnifiedPush</string>
+    <string name="push_status">Push</string>
+    <string name="push_registered">Registered with Fluxer</string>
+    <string name="push_registering">Registering…</string>
+    <string name="push_failed">Not registered: %1$s</string>
+    <string name="push_off">Off</string>
+    <string name="push_no_distributor">Install a UnifiedPush distributor such as the ntfy app, then come back.</string>
+    <string name="push_distributor">Distributor</string>
 </resources>

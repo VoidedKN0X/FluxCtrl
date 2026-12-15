@@ -540,4 +540,14 @@
     <string name="signed_out_notification">Vous avez été déconnecté. Ouvrez FluxCtrl pour vous reconnecter.</string>
     <string name="message_too_long">Les messages font au plus %1$d caractères ici.</string>
     <string name="file_too_big_for_server">%1$s dépasse la taille autorisée par ce serveur (%2$s).</string>
+    <string name="with_app_closed">FluxCtrl fermé</string>
+    <string name="stay_connected">Rester connecté</string>
+    <string name="push_unifiedpush">Push via UnifiedPush</string>
+    <string name="push_status">Push</string>
+    <string name="push_registered">Enregistré auprès de Fluxer</string>
+    <string name="push_registering">Enregistrement…</string>
+    <string name="push_failed">Non enregistré : %1$s</string>
+    <string name="push_off">Désactivé</string>
+    <string name="push_no_distributor">Installez un distributeur UnifiedPush comme l\'app ntfy, puis revenez.</string>
+    <string name="push_distributor">Distributeur</string>
 </resources>

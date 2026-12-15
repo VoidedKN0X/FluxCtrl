@@ -68,6 +68,12 @@ android {
         }
     }
 
+    // Local emulator tests of a minified release build only (`-Pctrl.emulatorAbi=x86_64`, never on CI or for a
+    // release): the debug network config, so the release build can reach the local test stand-in over plain HTTP.
+    if (providers.gradleProperty("ctrl.emulatorAbi").isPresent) {
+        sourceSets.getByName("release").res.srcDir("src/debug/res")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

@@ -49,6 +49,10 @@ data class AppSettings(
     val notificationText: Boolean = true,
     /** "Run in the background": keep the Gateway connection (a foreground service) for notifications and calls. */
     val background: Boolean = true,
+    /** With Run in the background: push through UnifiedPush (Linux: push through ntfy) instead of staying connected. */
+    val push: Boolean = false,
+    /** The UnifiedPush distributor chosen (package name; empty: the only one there is). */
+    val pushDistributor: String = "",
     /** Incoming calls ring (direct messages and groups). */
     val ring: Boolean = true,
     /** Let others see when you're typing. */
@@ -90,6 +94,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val notificationText = booleanPreferencesKey("notification_text")
         val background = booleanPreferencesKey("background")
         val ring = booleanPreferencesKey("ring")
+        val push = booleanPreferencesKey("push")
+        val pushDistributor = stringPreferencesKey("push_distributor")
         val sendTyping = booleanPreferencesKey("send_typing")
         val enterSends = booleanPreferencesKey("enter_sends")
         val embeds = booleanPreferencesKey("embeds")
@@ -136,6 +142,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         notificationText = this[K.notificationText] ?: true,
         background = this[K.background] ?: true,
         ring = this[K.ring] ?: true,
+        push = this[K.push] ?: false,
+        pushDistributor = this[K.pushDistributor] ?: "",
         sendTyping = this[K.sendTyping] ?: true,
         enterSends = this[K.enterSends] ?: false,
         embeds = this[K.embeds] ?: true,
@@ -163,6 +171,8 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.notificationText] = s.notificationText
                 p[K.background] = s.background
                 p[K.ring] = s.ring
+                p[K.push] = s.push
+                p[K.pushDistributor] = s.pushDistributor
                 p[K.sendTyping] = s.sendTyping
                 p[K.enterSends] = s.enterSends
                 p[K.embeds] = s.embeds

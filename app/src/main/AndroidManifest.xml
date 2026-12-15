@@ -37,6 +37,13 @@
          confirmations only. Install-time permission, no prompt. -->
     <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
 
+    <!-- Push through UnifiedPush (off by default): finding the UnifiedPush distributors on the phone (such as ntfy). -->
+    <queries>
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
+    </queries>
+
     <!-- intentMatchingFlags (Android 16+): other apps can only start FluxCtrl with an intent that matches its
          filters (the launcher and its shortcuts). -->
     <application
@@ -110,6 +117,20 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Push through UnifiedPush: the distributor app (ntfy or another) hands FluxCtrl its endpoint and each
+             encrypted push. Exported because the distributor is another app; only FluxCtrl's own registration token is
+             accepted and a push only shows if it opens with FluxCtrl's own key. -->
+        <receiver
+            android:name=".notify.PushReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
             </intent-filter>
         </receiver>
 

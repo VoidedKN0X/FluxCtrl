@@ -74,6 +74,11 @@ class MainActivity : ComponentActivity() {
      * `--es server http://10.0.2.2:<port> --es login <test login> --es password <test password>`.
      */
     private fun debugHooks(intent: Intent) {
+        if (intent.getBooleanExtra("push_mode", false)) container.appScope.launch {
+            container.settings.update { it.copy(push = true) }
+            container.applyBackground()
+        }
+        intent.getStringExtra("push_endpoint")?.let { container.push.debugEndpoint(it) }
         val server = intent.getStringExtra("server") ?: return
         val login = intent.getStringExtra("login") ?: return
         val password = intent.getStringExtra("password") ?: return

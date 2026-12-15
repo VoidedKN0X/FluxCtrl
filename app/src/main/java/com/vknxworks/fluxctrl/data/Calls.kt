@@ -69,7 +69,7 @@ class Calls(private val app: AppContainer) {
     /** Declines a ringing call (it stops ringing for you). */
     fun decline(channel: Long) {
         app.notifier.callEnded(channel)
-        val s = app.session.value ?: return
+        val s = app.session.value ?: app.ensureSession(background = true) ?: return
         s.scope.launch { runCatching { s.rest.stopRinging(channel, s.me()) } }
     }
 

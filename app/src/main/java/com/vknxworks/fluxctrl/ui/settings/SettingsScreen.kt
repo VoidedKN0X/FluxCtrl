@@ -93,6 +93,31 @@ fun SettingsScreen() {
                 GroupSwitch(stringResource(R.string.show_message_text), stringResource(R.string.show_message_text_sub), checked = settings.notificationText, icon = Icons.Outlined.Visibility) { on -> set { it.copy(notificationText = on) } }
                 GroupSwitch(stringResource(R.string.ring_for_calls), stringResource(R.string.ring_for_calls_sub), checked = settings.ring, icon = Icons.Outlined.Call) { on -> set { it.copy(ring = on) } }
                 GroupSwitch(stringResource(R.string.run_in_background), stringResource(R.string.run_in_background_sub), checked = settings.background, icon = Icons.Outlined.Sync) { on -> set(true) { it.copy(background = on) } }
+                if (settings.background) {
+                    GroupChoice(
+                        stringResource(R.string.with_app_closed),
+                        listOf(false to stringResource(R.string.stay_connected), true to stringResource(R.string.push_unifiedpush)),
+                        settings.push, icon = Icons.Outlined.NotificationsActive,
+                    ) { on -> set(true) { it.copy(push = on) } }
+                    if (settings.push) {
+                        val st by c.push.status.collectAsStateWithLifecycle()
+                        val dists = remember(st) { c.push.distributors() }
+                        GroupRow(
+                            stringResource(R.string.push_status),
+                            when (val v = st) {
+                                is com.vknxworks.fluxctrl.data.Push.Status.Active -> stringResource(R.string.push_registered)
+                                is com.vknxworks.fluxctrl.data.Push.Status.Registering -> stringResource(R.string.push_registering)
+                                is com.vknxworks.fluxctrl.data.Push.Status.NoDistributor -> stringResource(R.string.push_no_distributor)
+                                is com.vknxworks.fluxctrl.data.Push.Status.Failed -> stringResource(R.string.push_failed, v.why)
+                                else -> stringResource(R.string.push_off)
+                            },
+                            Icons.Outlined.CloudSync,
+                        )
+                        if (dists.size > 1) GroupChoice(stringResource(R.string.push_distributor), dists.map { it to (runCatching { context.packageManager.getApplicationLabel(context.packageManager.getApplicationInfo(it, 0)).toString() }.getOrDefault(it)) }, settings.pushDistributor.ifEmpty { dists.first() }, icon = Icons.Outlined.Apps) { d ->
+                            set(true) { it.copy(pushDistributor = d) }
+                        }
+                    }
+                }
                 if (s != null) GroupRow(stringResource(R.string.dm_notifications), icon = Icons.AutoMirrored.Outlined.Chat, showChevron = true, onClick = { nav.navigate(NotifyGuildRoute(0)) })
             }
 

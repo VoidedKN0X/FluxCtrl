@@ -53,6 +53,7 @@ class AppContainer(val context: Context) {
     val images = Images(context, { http }, { session.value?.rest?.token }, { session.value?.rest?.instance?.api })
     val notifier = Notifier(context, this)
     val calls = Calls(this)
+    val push = com.vknxworks.fluxctrl.data.Push(this, dataKeys)
     val emoji: EmojiTable by lazy { context.assets.open("emoji.tsv").use { EmojiTable.load(it) } }
 
     /** The signed-in session, or null. */
@@ -115,6 +116,7 @@ class AppContainer(val context: Context) {
     suspend fun signOut() {
         withContext(Dispatchers.Main) {
             calls.leave()
+            push.stop(forget = true)
             session.value?.signOut()
             session.value = null
             account.forget()
@@ -148,7 +150,10 @@ class AppContainer(val context: Context) {
     }
 
     /** Whether FluxCtrl keeps its connection while you're away. */
-    fun keepsRunning(s: AppSettings = settings.settings.value): Boolean = s.background && s.notifications && account.signedIn
+    fun keepsRunning(s: AppSettings = settings.settings.value): Boolean = s.background && s.notifications && account.signedIn && !s.push
+
+    /** Whether push through UnifiedPush is wanted (instead of the background connection). */
+    fun wantsPush(s: AppSettings = settings.settings.value): Boolean = s.background && s.notifications && account.signedIn && s.push
 
     /** Starts or stops the background service to match the settings (after the saved settings are read). */
     fun applyBackground() {
@@ -156,6 +161,8 @@ class AppContainer(val context: Context) {
             settings.loaded.first { it }
             val intent = Intent(context, BackgroundService::class.java)
             withContext(Dispatchers.Main) {
+                val st = settings.settings.value
+                if (wantsPush(st)) push.start(st.pushDistributor.ifEmpty { null }) else if (push.status.value != com.vknxworks.fluxctrl.data.Push.Status.Off) push.stop(forget = false)
                 if (keepsRunning()) {
                     runCatching { context.startForegroundService(intent) }
                     session.value?.resume()

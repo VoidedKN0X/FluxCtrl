@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Your Fluxer server (fluxer.com or a self-hosted one), its media and its LiveKit call server are only ever reached
-     over HTTPS/WSS with the system's certificate authorities. No cleartext, no user-installed CAs. (Debug builds also
+     over HTTPS/WSS, checked against the system's certificate authorities and the ones you installed yourself (a
+     self-hosted server with its own CA, as VaultCtrl and HomeCtrl allow). No cleartext. (Debug builds also
      allow plain HTTP to the emulator's host, for the local test stand-in of a Fluxer server.) -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />
+            <certificates src="user" />
         </trust-anchors>
     </base-config>
 </network-security-config>

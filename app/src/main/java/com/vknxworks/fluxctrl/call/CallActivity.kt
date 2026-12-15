@@ -131,7 +131,8 @@ class CallActivity : ComponentActivity() {
         }
         w.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
-                if (!request.origin.toString().startsWith(ORIGIN)) {
+                // The origin is scheme and host only (https://appassets.androidplatform.net/), not the page's path.
+                if (request.origin.scheme != "https" || request.origin.host != HOST) {
                     request.deny()
                     return
                 }
@@ -203,7 +204,8 @@ class CallActivity : ComponentActivity() {
     }
 
     companion object {
-        const val ORIGIN = "https://appassets.androidplatform.net/call/"
+        const val HOST = "appassets.androidplatform.net"
+        const val ORIGIN = "https://$HOST/call/"
         private val ASSETS = setOf("index.html", "android.js", "call.js", "call.css", "livekit-client.umd.js", "livekit-client.e2ee.worker.js")
 
         /** The Content Security Policy: the app's own pages, and the LiveKit server of the grant. */

@@ -10,6 +10,8 @@ friends. Sent messages, reactions and typing come back as Gateway events. Sign i
   curl 'http://127.0.0.1:<port>/mock/say?channel=ID&user=ID&text=hi'      someone writes
   curl 'http://127.0.0.1:<port>/mock/typing?channel=ID&user=ID'           someone types
   curl 'http://127.0.0.1:<port>/mock/ring?channel=ID&user=ID'             someone calls you
+  curl 'http://127.0.0.1:<port>/mock/push?channel=ID&text=hi[&type=call_ring]'  an encrypted push for the
+      registered UnifiedPush device (base64; hand it to a debug build with --es push_b64)
 Set LIVEKIT_URL (for example ws://10.0.2.2:7880) to hand out a local LiveKit dev server in voice grants, with
 LIVEKIT_KEY/LIVEKIT_SECRET for its tokens (the dev server's defaults are devkey/secret). Only synthetic data; binds to
 127.0.0.1 only. A port of FluxCtrl for Linux's tools/fluxmock.py, without its recording."""
@@ -152,6 +154,28 @@ def check(token):
         return False
 
 TOKEN = "flx_mock.token-for-tests-only"
+DEVICES = []  # push registrations (mobile-devices bodies)
+
+def webpush_encrypt(dev, payload):
+    """RFC 8291 aes128gcm, as Fluxer encrypts a push for a registered device (needs python3-cryptography)."""
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives import serialization
+    def b64d(x): return base64.urlsafe_b64decode(x + "=" * (-len(x) % 4))
+    ua_pub = b64d(dev["encryption_key"]); auth = b64d(dev["auth_secret"])
+    peer = ec.EllipticCurvePublicKey.from_encoded_point(ec.SECP256R1(), ua_pub)
+    eph = ec.generate_private_key(ec.SECP256R1())
+    as_pub = eph.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)
+    shared = eph.exchange(ec.ECDH(), peer)
+    def hk(salt, ikm, info, n):
+        prk = hmac.new(salt, ikm, "sha256").digest()
+        return hmac.new(prk, info + b"\x01", "sha256").digest()[:n]
+    ikm = hk(auth, shared, b"WebPush: info\x00" + ua_pub + as_pub, 32)
+    salt = os.urandom(16)
+    cek = hk(salt, ikm, b"Content-Encoding: aes128gcm\x00", 16)
+    nonce = hk(salt, ikm, b"Content-Encoding: nonce\x00", 12)
+    ct = AESGCM(cek).encrypt(nonce, payload + b"\x02", None)
+    return salt + (4096).to_bytes(4, "big") + bytes([65]) + as_pub + ct
 
 # ---------------------------------------------------------------- LiveKit token (HS256 JWT), for a local dev server
 def lk_token(room, identity, name):
@@ -162,6 +186,33 @@ def lk_token(room, identity, name):
                            "video": {"room": room, "roomJoin": True, "canPublish": True, "canSubscribe": True}}).encode())
     sig = b64(hmac.new(LK_SECRET.encode(), f"{head}.{body}".encode(), "sha256").digest())
     return f"{head}.{body}.{sig}"
+
+# A second call participant for testing calls on the PC (headless Chromium with fake media opens it); it reports
+# what it receives to /mock/report, which goes to the mock's output.
+PEER_PAGE = """<!DOCTYPE html><html><head><meta charset="utf-8"><script src="/mock/livekit.js"></script></head><body><script>
+const LK = window.LivekitClient;
+const rep = (o) => fetch('/mock/report', {method: 'POST', body: JSON.stringify(o)});
+(async () => {
+  const q = new URLSearchParams(location.search);
+  const t = await (await fetch('/mock/peer-token?room=' + (q.get('room') || 'dm-3001'))).json();
+  const room = new LK.Room();
+  room.on(LK.RoomEvent.ParticipantConnected, (p) => rep({ev: 'joined', who: p.identity}))
+    .on(LK.RoomEvent.ParticipantDisconnected, (p) => rep({ev: 'left', who: p.identity}))
+    .on(LK.RoomEvent.TrackSubscribed, (tr, pub, p) => { rep({ev: 'subscribed', kind: tr.kind, from: p.identity}); if (tr.kind === 'audio') document.body.appendChild(tr.attach()); })
+    .on(LK.RoomEvent.TrackUnsubscribed, (tr, pub, p) => rep({ev: 'unsubscribed', kind: tr.kind, from: p.identity}))
+    .on(LK.RoomEvent.TrackMuted, (pub, p) => rep({ev: 'muted', kind: pub.kind, from: p.identity}))
+    .on(LK.RoomEvent.TrackUnmuted, (pub, p) => rep({ev: 'unmuted', kind: pub.kind, from: p.identity}));
+  try {
+    await room.connect(t.url, t.token);
+    await room.localParticipant.enableCameraAndMicrophone();
+    rep({ev: 'peer-ready', room: room.name});
+  } catch (e) { rep({ev: 'peer-error', msg: String(e && e.message || e)}); }
+  setInterval(() => {
+    for (const p of room.remoteParticipants.values())
+      rep({ev: 'state', who: p.identity, level: p.audioLevel, tracks: [...p.trackPublications.values()].map((x) => x.kind + ':' + (x.isMuted ? 'muted' : 'on') + ':' + (x.isSubscribed ? 'sub' : '-'))});
+  }, 3000);
+})();
+</script></body></html>"""
 
 # ---------------------------------------------------------------- WebSocket
 class Ws:
@@ -288,6 +339,17 @@ class H(BaseHTTPRequestHandler):
         m, p = self.command, url.path
         if p == "/.well-known/fluxer": return self.reply(200, well_known())
         if p.startswith("/media/"): return self.reply(200, PNG, "image/png")
+        if p == "/mock/peer.html":
+            return self.reply(200, PEER_PAGE.encode(), "text/html")
+        if p == "/mock/livekit.js":
+            js_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets", "call", "livekit-client.umd.js")
+            return self.reply(200, open(js_path, "rb").read(), "text/javascript")
+        if p == "/mock/peer-token":
+            who = PEOPLE.get(q.get("user", ALEX["id"]), ALEX)
+            return self.reply(200, {"url": os.environ.get("PEER_LIVEKIT_URL", LIVEKIT_URL), "token": lk_token(q.get("room", "dm-" + DM_ALEX), f"user_{who['id']}_peer", who["global_name"])})
+        if p == "/mock/report":
+            print("peer:", raw.decode(errors="replace"), flush=True)
+            return self.reply(204)
         if p.startswith("/mock/"):
             cid, uid = q.get("channel", DM_ALEX), q.get("user", ALEX["id"])
             if p == "/mock/say":
@@ -297,6 +359,11 @@ class H(BaseHTTPRequestHandler):
                 dispatch("TYPING_START", {"channel_id": cid, "user_id": uid, "timestamp": int(time.time()), "guild_id": G if cid in CH.values() else None})
             elif p == "/mock/ring":
                 dispatch("CALL_CREATE", {"channel_id": cid, "message_id": snowflake(), "region": None, "ringing": [ME["id"]], "voice_states": [{"user_id": uid, "channel_id": cid, "connection_id": "c1", "guild_id": None, "self_mute": False, "self_deaf": False, "self_video": False, "mute": False, "deaf": False}]})
+            elif p == "/mock/push":
+                if not DEVICES: return self.reply(404, {"error": "no push device registered"})
+                kind = q.get("type", "message")
+                payload = {"type": kind, "title": q.get("title", "Sam"), "body": q.get("text", "Pushed hello"), "data": {"channel_id": cid, "type": kind, "caller_name": PEOPLE.get(uid, ALEX)["global_name"]}}
+                return self.reply(200, {"b64": base64.b64encode(webpush_encrypt(DEVICES[-1], json.dumps(payload).encode())).decode(), "endpoint": DEVICES[-1]["token"]})
             elif p == "/mock/hangup":
                 dispatch("CALL_DELETE", {"channel_id": cid})
             return self.reply(200, {"ok": True})
@@ -316,6 +383,12 @@ class H(BaseHTTPRequestHandler):
             return self.reply(200, {"token": TOKEN, "user_id": ME["id"]})
         if not self.authed(): return self.reply(401, {"code": "UNAUTHORIZED", "message": "Unauthorized"})
         if m == "POST" and p == "/auth/logout": return self.reply(204)
+        if m == "POST" and p == "/users/@me/mobile-devices":
+            b = js()
+            if b.get("platform") != "android_unified_push" or not b.get("encryption_key"): return self.reply(400, {"code": "INVALID_FORM_BODY", "message": "bad device"})
+            DEVICES.append(b); print("push device registered:", b.get("token"), flush=True); return self.reply(200, {"device_id": "0" * 32})
+        if m == "POST" and p == "/users/@me/mobile-devices/unregister":
+            DEVICES[:] = [d for d in DEVICES if d.get("token") != js().get("token")]; print("push device unregistered", flush=True); return self.reply(204)
         if parts[0] == "channels" and len(parts) >= 2:
             cid = parts[1]
             if len(parts) == 3 and parts[2] == "messages":

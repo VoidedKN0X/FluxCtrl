@@ -155,6 +155,50 @@ class Notifier(private val ctx: Context, private val container: com.vknxworks.fl
         runCatching { nm.cancel("call-$channel", 0) }
     }
 
+    /** A message pushed through UnifiedPush (Fluxer chose to push it): one notification per channel, as from the Gateway. */
+    fun pushed(channel: Long, title: String, body: String) {
+        if (!allowed()) return
+        val prefs = container.settings.settings.value
+        val hide = !prefs.notificationText || (container.vault.enabled && !AppLock.unlocked)
+        val list = lines.getOrPut(channel) { mutableListOf() }
+        list += if (prefs.notificationText) body.take(300) else ctx.getString(R.string.new_message)
+        while (list.size > 4) list.removeAt(0)
+        val b = Notification.Builder(ctx, CH_MENTIONS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setCategory(Notification.CATEGORY_MESSAGE)
+            .setAutoCancel(true)
+            .setShowWhen(true)
+            .setContentIntent(open("channel/$channel", channel.hashCode()))
+            .addAction(Notification.Action.Builder(null, ctx.getString(R.string.mark_as_read), action(ActionReceiver.MARK_READ, channel)).build())
+        if (!container.vault.enabled) {
+            val input = android.app.RemoteInput.Builder(ActionReceiver.KEY_REPLY).setLabel(ctx.getString(R.string.reply)).build()
+            b.addAction(Notification.Action.Builder(null, ctx.getString(R.string.reply), action(ActionReceiver.REPLY, channel, mutable = true)).addRemoteInput(input).setAllowGeneratedReplies(false).build())
+        }
+        if (hide) b.setContentTitle(ctx.getString(R.string.app_name)).setContentText(ctx.getString(R.string.new_message))
+        else b.setContentTitle(title).setContentText(list.last()).setStyle(Notification.InboxStyle().also { st -> list.forEach { st.addLine(it) } })
+        runCatching { nm.notify(tag(channel), 0, b.build()) }
+    }
+
+    /** A call rings you through push (FluxCtrl isn't connected). */
+    fun ringFromPush(channel: Long, caller: String?) {
+        if (!allowed() || container.calls.activeIn(channel) || ringing == channel) return
+        ringing = channel
+        val hide = container.vault.enabled && !AppLock.unlocked
+        val n = Notification.Builder(ctx, CH_CALLS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setCategory(Notification.CATEGORY_CALL)
+            .setContentTitle(if (hide || caller == null) ctx.getString(R.string.incoming_call) else ctx.getString(R.string.is_calling, caller))
+            .setContentText(ctx.getString(R.string.voice_call))
+            .setOngoing(true)
+            .setTimeoutAfter(60_000)
+            .setContentIntent(open("channel/$channel", channel.hashCode() + 1))
+            .addAction(Notification.Action.Builder(null, ctx.getString(R.string.decline), action(ActionReceiver.DECLINE, channel)).build())
+            .addAction(Notification.Action.Builder(null, ctx.getString(R.string.answer), open("call/$channel", channel.hashCode() + 2)).build())
+            .build()
+        n.flags = n.flags or Notification.FLAG_INSISTENT
+        runCatching { nm.notify("call-$channel", 0, n) }
+    }
+
     /** The token stopped working while FluxCtrl wasn't on screen. */
     fun signedOut() {
         if (!allowed()) return

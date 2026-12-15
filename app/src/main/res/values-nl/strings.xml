@@ -536,4 +536,14 @@
     <string name="signed_out_notification">Je bent afgemeld. Open FluxCtrl om je opnieuw aan te melden.</string>
     <string name="message_too_long">Berichten mogen hier hoogstens %1$d tekens lang zijn.</string>
     <string name="file_too_big_for_server">%1$s is groter dan deze server toestaat (%2$s).</string>
+    <string name="with_app_closed">Als FluxCtrl gesloten is</string>
+    <string name="stay_connected">Verbonden blijven</string>
+    <string name="push_unifiedpush">Push via UnifiedPush</string>
+    <string name="push_status">Push</string>
+    <string name="push_registered">Geregistreerd bij Fluxer</string>
+    <string name="push_registering">Registreren…</string>
+    <string name="push_failed">Niet geregistreerd: %1$s</string>
+    <string name="push_off">Uit</string>
+    <string name="push_no_distributor">Installeer een UnifiedPush-distributor zoals de ntfy-app en kom dan terug.</string>
+    <string name="push_distributor">Distributor</string>
 </resources>

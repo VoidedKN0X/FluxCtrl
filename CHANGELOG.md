@@ -4,6 +4,17 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.1 (2026-12-15)
+
+### Fixed
+- **With Android's notification permission refused, FluxCtrl no longer keeps its background connection running** (it's only there for notifications and ringing calls); it starts again once you allow notifications. Refused, the permission is no longer asked at every start: turn **Notifications** on in Settings to be asked again (or to open Android's notification settings for FluxCtrl).
+- **Notifications and calls opened while Android had closed FluxCtrl in the background now open what they point at**, and an answered call is never joined a second time when FluxCtrl comes back after a restart.
+- **Sideways**, the screens keep clear of the navigation buttons and the camera cutout.
+- With large text or display size, the tab bar no longer squeezes a tab out of sight; the label of the current tab gives way instead.
+
+### Changed
+- The floating tab bar sits 16 dp lower, closer to the bottom edge, as in every Ctrl app.
+
 ## v0.1.0 (2026-12-15)
 
 The first Android version of FluxCtrl, the Ctrl series' native client for Fluxer, the free and open chat platform (until now only on Linux phones).

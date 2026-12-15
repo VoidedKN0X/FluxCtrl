@@ -150,7 +150,10 @@ class AppContainer(val context: Context) {
     }
 
     /** Whether FluxCtrl keeps its connection while you're away. */
-    fun keepsRunning(s: AppSettings = settings.settings.value): Boolean = s.background && s.notifications && account.signedIn && !s.push
+    fun keepsRunning(s: AppSettings = settings.settings.value): Boolean =
+        // Notifications (and the ringing of calls) are what the connection is kept for: with Android's notification
+        // permission refused, it isn't.
+        s.background && s.notifications && account.signedIn && !s.push && notifier.allowed()
 
     /** Whether push through UnifiedPush is wanted (instead of the background connection). */
     fun wantsPush(s: AppSettings = settings.settings.value): Boolean = s.background && s.notifications && account.signedIn && s.push

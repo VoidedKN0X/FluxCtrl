@@ -36,6 +36,10 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 - **English, Dutch, French and German**, following your phone's language
 - **Ctrl look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, one accent colour per app (FluxCtrl's is green, or your wallpaper's), your phone's own fonts; landscape, tablet and foldable layouts
 
+## Screenshots
+
+<p><img src=".github/assets/screenshots/1-chats.png" width="200" alt=""> <img src=".github/assets/screenshots/2-channel.png" width="200" alt=""> <img src=".github/assets/screenshots/3-community.png" width="200" alt=""> <img src=".github/assets/screenshots/4-direct-message.png" width="200" alt=""></p>
+
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)

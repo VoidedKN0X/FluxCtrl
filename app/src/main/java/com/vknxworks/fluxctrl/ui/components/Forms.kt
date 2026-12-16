@@ -1,5 +1,7 @@
 package com.vknxworks.fluxctrl.ui.components
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -228,8 +230,8 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, sub: S
     CtrlCard(modifier, padding = androidx.compose.foundation.layout.PaddingValues(vertical = 14.dp)) {
         SectionLabel(label)
         Spacer(Modifier.size(6.dp))
-        Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1)
-        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.titleLarge, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp))
+        if (sub != null) Text(sub, style = CtrlType.Data, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

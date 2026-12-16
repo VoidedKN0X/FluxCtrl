@@ -356,7 +356,7 @@ fun CountBadge(n: Int, modifier: Modifier = Modifier) {
 @Composable
 fun Chip(text: String, color: Color = PulseColors.Tile, ink: Color = CtrlColors.Text, modifier: Modifier = Modifier) {
     Text(
-        text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1,
+        text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = modifier.clip(RoundedCornerShape(6.dp)).background(color).border(1.dp, CtrlColors.Outline, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }

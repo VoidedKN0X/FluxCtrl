@@ -200,7 +200,7 @@ fun MessageItem(s: Session, m: Message, guild: Long?, grouped: Boolean, highligh
                         Chip(stringResource(if (m.webhookId != null && !m.author.bot) R.string.tag_webhook else R.string.tag_app), CtrlColors.Accent, CtrlColors.OnAccent)
                     }
                     Spacer(Modifier.width(8.dp))
-                    if (m.id != 0L) Text(Times.message(ctx, m.timeMs(), prefs.clock24h), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = 1)
+                    if (m.id != 0L) Text(Times.message(ctx, m.timeMs(), prefs.clock24h), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Content(s, m, guild)
@@ -265,13 +265,13 @@ private fun ReplyLine(s: Session, m: Message, guild: Long?) {
         if (orig != null) {
             UserAvatar(orig.author, 16.dp)
             Spacer(Modifier.width(4.dp))
-            Text("@" + s.store.displayName(guild, orig.author.id), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Muted, maxLines = 1)
+            Text("@" + s.store.displayName(guild, orig.author.id), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             var text = com.vknxworks.fluxctrl.data.flux.Markdown.plain(com.vknxworks.fluxctrl.data.flux.Markdown.parse(orig.content), s.store.names(guild))
             if (text.isBlank()) text = ctx.getString(if (orig.attachments.isEmpty()) R.string.click_to_see else R.string.attachment)
             Text(text.replace('\n', ' '), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else {
-            Text(stringResource(R.string.original_deleted), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1)
+            Text(stringResource(R.string.original_deleted), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

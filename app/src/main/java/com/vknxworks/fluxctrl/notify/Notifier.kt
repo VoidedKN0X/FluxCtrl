@@ -97,6 +97,8 @@ class Notifier(private val ctx: Context, private val container: com.vknxworks.fl
             .setShowWhen(true)
             .setContentIntent(open("channel/${m.channelId}/${m.id}", m.channelId.hashCode()))
             .addAction(Notification.Action.Builder(null, ctx.getString(R.string.mark_as_read), action(ActionReceiver.MARK_READ, m.channelId)).build())
+        // On a locked phone only "New message" shows, not who wrote what (the phone's own setting can hide even that).
+        b.setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(Notification.Builder(ctx, if (high) CH_MENTIONS else CH_MESSAGES).setSmallIcon(R.drawable.ic_notification).setContentTitle(ctx.getString(R.string.app_name)).setContentText(ctx.getString(R.string.new_message)).build())
         // Reply in the notification, never while the app lock is on (nobody answers as you without the PIN).
         if (!container.vault.enabled && s.store.canSend(m.channelId)) {
             val input = android.app.RemoteInput.Builder(ActionReceiver.KEY_REPLY).setLabel(ctx.getString(R.string.reply)).build()
@@ -170,6 +172,8 @@ class Notifier(private val ctx: Context, private val container: com.vknxworks.fl
             .setShowWhen(true)
             .setContentIntent(open("channel/$channel", channel.hashCode()))
             .addAction(Notification.Action.Builder(null, ctx.getString(R.string.mark_as_read), action(ActionReceiver.MARK_READ, channel)).build())
+        // On a locked phone only "New message" shows, not who wrote what (the phone's own setting can hide even that).
+        b.setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(Notification.Builder(ctx, CH_MENTIONS).setSmallIcon(R.drawable.ic_notification).setContentTitle(ctx.getString(R.string.app_name)).setContentText(ctx.getString(R.string.new_message)).build())
         if (!container.vault.enabled) {
             val input = android.app.RemoteInput.Builder(ActionReceiver.KEY_REPLY).setLabel(ctx.getString(R.string.reply)).build()
             b.addAction(Notification.Action.Builder(null, ctx.getString(R.string.reply), action(ActionReceiver.REPLY, channel, mutable = true)).addRemoteInput(input).setAllowGeneratedReplies(false).build())

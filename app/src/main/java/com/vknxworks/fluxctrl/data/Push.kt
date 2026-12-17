@@ -88,6 +88,9 @@ class Push(private val app: AppContainer, private val keys: DataKeyStore) {
         if (s.endpoint.isNotEmpty()) registerWithFluxer(s)
     }
 
+    /** The push app (distributor) this phone registered with, or null when push isn't set up. */
+    fun distributorPackage(): String? = load()?.distributor
+
     /** Push turned off or signed out: the distributor and Fluxer forget this phone. */
     fun stop(forget: Boolean) {
         val s = load()

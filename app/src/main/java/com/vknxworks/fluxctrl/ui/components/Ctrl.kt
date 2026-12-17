@@ -536,7 +536,8 @@ fun CtrlBottomBar(
                     // TalkBack either way.
                     var labelFits by remember(item.label) { mutableStateOf(true) }
                     if (selected && labelFits) {
-                        Spacer(Modifier.width(8.dp))
+                        // A count on the icon reaches past it: the name starts clear of it.
+                        Spacer(Modifier.width(if (item.badge > 0) 14.dp else 8.dp))
                         Text(
                             item.label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
                             overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },

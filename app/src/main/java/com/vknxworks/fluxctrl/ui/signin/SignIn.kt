@@ -259,6 +259,7 @@ fun WelcomeScreen() {
 /** Email (or username) and password for the chosen server. */
 @Composable
 fun SignInScreen() {
+    com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
     val nav = LocalNavigator.current
     val inst = SignInFlow.instance
@@ -314,6 +315,7 @@ fun SignInScreen() {
 /** The second factor: an authenticator code or a backup code. */
 @Composable
 fun MfaScreen() {
+    com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
     val nav = LocalNavigator.current
     val inst = SignInFlow.instance ?: run {
@@ -353,6 +355,7 @@ fun MfaScreen() {
 /** A sign-in from a new place waits until you approve it from the email. */
 @Composable
 fun IpAuthScreen() {
+    com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
     val c = ctx.container
     val nav = LocalNavigator.current
@@ -393,6 +396,7 @@ fun IpAuthScreen() {
 /** Creating an account on the server (its terms, date of birth). */
 @Composable
 fun RegisterScreen() {
+    com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
     val nav = LocalNavigator.current
     val inst = SignInFlow.instance ?: run {

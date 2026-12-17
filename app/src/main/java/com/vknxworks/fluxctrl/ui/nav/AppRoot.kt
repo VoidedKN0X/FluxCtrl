@@ -212,7 +212,7 @@ private fun MainScaffold() {
                                         Icon(if (selected) top.selectedIcon else top.icon, contentDescription = top.label)
                                     }
                                 },
-                                label = { Text(top.label) },
+                                label = { Text(top.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                                 colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = CtrlColors.OnAccent,
                                     selectedTextColor = CtrlColors.Text,

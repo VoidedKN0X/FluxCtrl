@@ -100,6 +100,11 @@ class PushReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val p = context.container.push
         val token = intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_TOKEN) ?: return
+        // Only the push app FluxCtrl registered with may talk to this receiver. A sender that shows who it is
+        // (Android 14+, when the sender shares it) and is another app is turned away; one that doesn't show it
+        // still has to know the registration token, which every handler below checks.
+        val sender = sentFromPackage
+        if (sender != null && sender != p.distributorPackage() && !(com.vknxworks.fluxctrl.BuildConfig.DEBUG && sender == "com.android.shell")) return
         when (intent.action) {
             com.vknxworks.fluxctrl.data.Push.ACTION_NEW_ENDPOINT -> intent.getStringExtra(com.vknxworks.fluxctrl.data.Push.EXTRA_ENDPOINT)?.let { p.onNewEndpoint(token, it) }
             com.vknxworks.fluxctrl.data.Push.ACTION_MESSAGE -> {

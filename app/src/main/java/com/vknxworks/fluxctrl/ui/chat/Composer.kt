@@ -75,6 +75,8 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.fluxctrl.R
@@ -415,7 +417,8 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                         maxLines = 6,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = if (prefs.enterSends) ImeAction.Send else ImeAction.Default),
                         keyboardActions = KeyboardActions(onSend = { send() }),
-                        modifier = Modifier.fillMaxWidth().onPreviewKeyEvent { e ->
+                        // Screen readers say what the field is for.
+                        modifier = Modifier.fillMaxWidth().semantics { contentDescription = placeholder }.onPreviewKeyEvent { e ->
                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                             when {
                                 (e.key == Key.Enter || e.key == Key.NumPadEnter) && !e.isShiftPressed && prefs.enterSends -> { send(); true }

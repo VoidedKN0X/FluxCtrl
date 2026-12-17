@@ -245,7 +245,7 @@ fun openUrl(context: Context, url: String) {
 }
 
 fun copyText(context: Context, text: String) {
-    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("FluxCtrl", text))
+    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("FluxCtrl", text).apply { description.extras = android.os.PersistableBundle().apply { putBoolean(android.content.ClipDescription.EXTRA_IS_SENSITIVE, true) } })
     context.toast(R.string.copied)
 }
 
@@ -344,11 +344,13 @@ fun initials(name: String): String = name.split(' ', '-', '_').filter { it.isNot
 @Composable
 fun CountBadge(n: Int, modifier: Modifier = Modifier) {
     if (n <= 0) return
+    // Round for one digit at every text size: at least as wide as it is high.
+    val side = with(androidx.compose.ui.platform.LocalDensity.current) { 16.sp.toDp() } + 6.dp
     Box(
-        modifier.widthIn(min = 22.dp).clip(RoundedCornerShape(11.dp)).background(Color(0xFFF23F43)).padding(horizontal = 6.dp, vertical = 2.dp),
+        modifier.widthIn(min = side).clip(RoundedCornerShape(50)).background(Color(0xFFF23F43)).padding(horizontal = 5.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(if (n > 99) "99+" else n.toString(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
+        Text(if (n > 99) "99+" else n.toString(), color = Color.White, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
     }
 }
 

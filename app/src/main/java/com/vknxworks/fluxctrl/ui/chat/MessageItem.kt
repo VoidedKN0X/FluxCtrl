@@ -500,8 +500,9 @@ private fun EmbedView(s: Session, m: Message, e: Embed, idx: Int, guild: Long?) 
     // Plain image and GIF links show as the picture alone.
     if (kind == "image" || kind == "gifv") {
         val media = if (kind == "gifv") e.thumbnail else e.thumbnail ?: e.image
-        if (media != null) {
-            Picture(previewUrl(media.proxyUrl ?: media.url, 600, 600), media.width, media.height, 250, 300, false, if (kind == "gifv") "GIF" else null, onOpen = openEmbed)
+        // Only through the service's own media proxy, never from the address the sender chose (it would learn your IP and that you read it).
+        if (media?.proxyUrl != null) {
+            Picture(previewUrl(media.proxyUrl, 600, 600), media.width, media.height, 250, 300, false, if (kind == "gifv") "GIF" else null, onOpen = openEmbed)
             return
         }
     }
@@ -513,7 +514,7 @@ private fun EmbedView(s: Session, m: Message, e: Embed, idx: Int, guild: Long?) 
             e.provider?.name?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted) }
             e.author?.let { a ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    (a.proxyIconUrl ?: a.iconUrl)?.let { RemoteImage(it, Modifier.size(20.dp).clip(CircleShape), maxPx = 64); Spacer(Modifier.width(6.dp)) }
+                    a.proxyIconUrl?.let { RemoteImage(it, Modifier.size(20.dp).clip(CircleShape), maxPx = 64); Spacer(Modifier.width(6.dp)) }
                     Text(a.name, style = MaterialTheme.typography.labelLarge)
                 }
             }
@@ -537,11 +538,11 @@ private fun EmbedView(s: Session, m: Message, e: Embed, idx: Int, guild: Long?) 
             }
             val img = e.image
             val th = e.thumbnail
-            if (img != null) Picture(previewUrl(img.proxyUrl ?: img.url, 600, 600), img.width, img.height, 220, 240, false, onOpen = openEmbed)
-            else if (th != null && (kind == "video" || kind == "article")) Picture(previewUrl(th.proxyUrl ?: th.url, 440, 320), th.width, th.height, 220, 160, false, onOpen = openEmbed)
+            if (img?.proxyUrl != null) Picture(previewUrl(img.proxyUrl, 600, 600), img.width, img.height, 220, 240, false, onOpen = openEmbed)
+            else if (th?.proxyUrl != null && (kind == "video" || kind == "article")) Picture(previewUrl(th.proxyUrl, 440, 320), th.width, th.height, 220, 160, false, onOpen = openEmbed)
             if (e.footer != null || e.timestamp != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    e.footer?.let { f -> (f.proxyIconUrl ?: f.iconUrl)?.let { RemoteImage(it, Modifier.size(16.dp).clip(CircleShape), maxPx = 48); Spacer(Modifier.width(6.dp)) } }
+                    e.footer?.let { f -> f.proxyIconUrl?.let { RemoteImage(it, Modifier.size(16.dp).clip(CircleShape), maxPx = 48); Spacer(Modifier.width(6.dp)) } }
                     var text = e.footer?.text.orEmpty()
                     parseTimeMs(e.timestamp)?.let { ts -> if (text.isNotEmpty()) text += " • "; text += Times.message(ctx, ts, h24) }
                     Text(text, style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)
@@ -549,8 +550,8 @@ private fun EmbedView(s: Session, m: Message, e: Embed, idx: Int, guild: Long?) 
             }
         }
         val th = e.thumbnail
-        if (e.image == null && th != null && kind != "video" && kind != "article") {
-            Box(Modifier.padding(10.dp)) { Picture(previewUrl(th.proxyUrl ?: th.url, 160, 160), th.width, th.height, 80, 80, false, onOpen = openEmbed) }
+        if (e.image == null && th?.proxyUrl != null && kind != "video" && kind != "article") {
+            Box(Modifier.padding(10.dp)) { Picture(previewUrl(th.proxyUrl, 160, 160), th.width, th.height, 80, 80, false, onOpen = openEmbed) }
         }
     }
 }

@@ -4,6 +4,22 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.2 (2026-12-17)
+
+### Security
+- **On a locked phone, message notifications only say "New message"**, not who wrote what. Android shows the full notification once the phone is unlocked.
+- Pictures in link previews only load through the Fluxer server's own media proxy. A preview without such an address has no picture, so a sender's server never learns that you read the message.
+- A push message is only taken from the push app you registered with: an app that identifies itself as another one is turned away.
+- Requests with your sign-in never follow a redirect to another address.
+- The sign-in screens (password, codes, new account) never show in screenshots or screen recordings, and copied text has no preview.
+- The keyboard is asked not to learn from what you type in FluxCtrl. Words it already knows are still suggested.
+- Releases are signed with APK Signature Scheme v3 as well as v2, with the same key: updates install as before.
+
+### Fixed
+- Unread counts are round, also with large text, and the name of the current tab starts clear of its count.
+- A switch's explanation is never cut short; tiles next to each other are the same height; sideways, the tab names keep clear of the screen's edge; single-line texts end in an ellipsis or shrink instead of being cut off.
+- Screen readers say what the message field is for.
+
 ## v0.1.1 (2026-12-15)
 
 ### Fixed

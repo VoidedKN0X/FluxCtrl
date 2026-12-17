@@ -57,7 +57,8 @@ class Rest(
     @Volatile var token: String,
     base: OkHttpClient,
 ) {
-    val client: OkHttpClient = base.newBuilder().connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).writeTimeout(600, TimeUnit.SECONDS).build()
+    // Requests with your token never follow a "go to this other address" answer: the token stays with your server's API.
+    val client: OkHttpClient = base.newBuilder().followRedirects(false).followSslRedirects(false).connectTimeout(15, TimeUnit.SECONDS).readTimeout(120, TimeUnit.SECONDS).writeTimeout(600, TimeUnit.SECONDS).build()
 
     /** Called when the server says the token is no longer valid. */
     @Volatile

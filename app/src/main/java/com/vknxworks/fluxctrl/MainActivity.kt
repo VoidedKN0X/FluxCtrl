@@ -140,7 +140,7 @@ class MainActivity : ComponentActivity() {
             val session by c.session.collectAsStateWithLifecycle()
             SideEffect { if (loaded) firstFrame.ready = true }
             // "Hide in screenshots": FLAG_SECURE. Always on while the lock screen or a PIN screen shows.
-            val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault)
+            val secure = !loaded || settings.hideScreenshots || lockCovering(c.vault) || com.vknxworks.fluxctrl.ui.lock.SecretScreens.showing > 0
             // "Hide in recent apps": a blank Recents card. Always with the app lock on.
             val blankRecents = settings.hideRecents || c.vault.enabled
             GuardWindow(lockCovering(c.vault), sensitive = true)

@@ -12,6 +12,10 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/FluxCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
+## Screenshots
+
+<p><img src=".github/assets/screenshots/1-chats.png" width="200" alt=""> <img src=".github/assets/screenshots/2-channel.png" width="200" alt=""> <img src=".github/assets/screenshots/3-community.png" width="200" alt=""> <img src=".github/assets/screenshots/4-direct-message.png" width="200" alt=""></p>
+
 ## Features
 
 - **Signing in** on fluxer.com or any self-hosted Fluxer (the server is discovered from its `/.well-known/fluxer`, so its addresses, sign-in style, limits and voice support are its own): email or username and password; Fluxer's proof-of-work check is solved on the phone by itself (no puzzle to click); a second factor with an authenticator or backup code; approving a sign-in from a new place by email (FluxCtrl waits and continues by itself, with "send again"); creating an account (with the server's terms and your date of birth); a password reset email
@@ -36,10 +40,6 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 - **English, Dutch, French and German**, following your phone's language
 - **Ctrl look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, one accent colour per app (FluxCtrl's is green, or your wallpaper's), your phone's own fonts; landscape, tablet and foldable layouts
 
-## Screenshots
-
-<p><img src=".github/assets/screenshots/1-chats.png" width="200" alt=""> <img src=".github/assets/screenshots/2-channel.png" width="200" alt=""> <img src=".github/assets/screenshots/3-community.png" width="200" alt=""> <img src=".github/assets/screenshots/4-direct-message.png" width="200" alt=""></p>
-
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)
@@ -58,17 +58,6 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 - **F-Droid:** adds the [CtrlF-Droid repo](https://voidedkn0x.github.io/CtrlF-Droid/) to F-Droid, Droid-ify or Neo Store, with every Ctrl app and automatic updates.
 
 If the Obtainium button doesn't open the app, add `https://github.com/VoidedKN0X/FluxCtrl` in Obtainium by hand.
-
-## Getting started
-
-- **Sign in:** type your server's address (`fluxer.com`, or the address you open your own Fluxer at), tap **Continue**, then sign in with your email (or username) and password. Allow notifications when Android asks.
-- **Chats:** your direct messages and groups; the people button opens Friends, the pencil starts a new conversation. Long-press a chat for Mark as read, Pin to the top and its notification settings.
-- **Communities:** tap one for its channels; the plus joins one with an invite link. Long-press for Mark all as read, notifications, an invite link and Leave.
-- **Chat:** long-press a message for reactions, Reply, Edit, Copy, Pin, Start a thread, Mark unread, Save and Delete. Tap the channel name at the top for its topic, call, pins, search, threads, invite and notification settings. Type `@`, `#` or `:` for suggestions.
-- **Calls:** the phone button at the top of a direct message or group, or **Join voice** on a voice channel. Android asks for the microphone when your first call starts, and for the camera when you turn it on.
-- **Inbox:** messages that mention you, and the ones you saved.
-
-Your status, Friends, Settings, Sign out and About are behind your picture at the top right of every tab.
 
 ## Is it safe to install?
 
@@ -109,6 +98,17 @@ No location, contacts or storage permission. Files you send come from Android's 
 
 See [Privacy](#privacy) for what happens to your data.
 
+## Getting started
+
+- **Sign in:** type your server's address (`fluxer.com`, or the address you open your own Fluxer at), tap **Continue**, then sign in with your email (or username) and password. Allow notifications when Android asks.
+- **Chats:** your direct messages and groups; the people button opens Friends, the pencil starts a new conversation. Long-press a chat for Mark as read, Pin to the top and its notification settings.
+- **Communities:** tap one for its channels; the plus joins one with an invite link. Long-press for Mark all as read, notifications, an invite link and Leave.
+- **Chat:** long-press a message for reactions, Reply, Edit, Copy, Pin, Start a thread, Mark unread, Save and Delete. Tap the channel name at the top for its topic, call, pins, search, threads, invite and notification settings. Type `@`, `#` or `:` for suggestions.
+- **Calls:** the phone button at the top of a direct message or group, or **Join voice** on a voice channel. Android asks for the microphone when your first call starts, and for the camera when you turn it on.
+- **Inbox:** messages that mention you, and the ones you saved.
+
+Your status, Friends, Settings, Sign out and About are behind your picture at the top right of every tab.
+
 ## App lock
 
 Turn it on under **Settings > Privacy and security > App lock** (tap your picture at the top right, then **Settings**). It's off until you turn it on.
@@ -133,6 +133,10 @@ Turn it on under **Settings > Privacy and security > App lock** (tap your pictur
 - **Calls** run in a web view that shows only the call page bundled with the app; it can reach nothing but the LiveKit server of the call, never navigates anywhere and keeps no cookies or storage.
 - FluxCtrl is left out of Android's cloud backup and its phone-to-phone transfer.
 - The Support, Report a bug, Source code and Licence links on the You page, and links in messages, open in your browser only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/FluxCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## What FluxCtrl can't do on Android
 

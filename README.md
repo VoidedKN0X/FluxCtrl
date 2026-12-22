@@ -14,7 +14,12 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 
 ## Screenshots
 
-<p><img src=".github/assets/screenshots/1-chats.png" width="200" alt=""> <img src=".github/assets/screenshots/2-channel.png" width="200" alt=""> <img src=".github/assets/screenshots/3-community.png" width="200" alt=""> <img src=".github/assets/screenshots/4-direct-message.png" width="200" alt=""></p>
+<p>
+<img src=".github/assets/screenshots/1-chats.png" width="200" alt="Chats">
+<img src=".github/assets/screenshots/2-channel.png" width="200" alt="Channel">
+<img src=".github/assets/screenshots/3-direct-message.png" width="200" alt="Direct message">
+<img src=".github/assets/screenshots/4-direct-message-light.png" width="200" alt="Direct message light">
+</p>
 
 ## Features
 

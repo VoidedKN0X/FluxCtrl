@@ -504,8 +504,8 @@ fun CtrlBottomBar(
                     // other tabs keep their 48 dp and are never squeezed out of the bar.
                     (if (selected) Modifier.weight(1f, fill = false) else Modifier)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(percent = 50))
-                        .background(bg)
+                        // A shaped fill, not a clip: the count pokes out past the tab's round outline.
+                        .background(bg, RoundedCornerShape(percent = 50))
                         .selectable(
                             selected = selected,
                             onClick = {
@@ -514,37 +514,51 @@ fun CtrlBottomBar(
                             },
                             role = Role.Tab,
                             interactionSource = remember { MutableInteractionSource() },
-                            indication = ripple(bounded = true),
+                            indication = ripple(bounded = false, radius = 26.dp),
                         )
                         .semantics { contentDescription = item.label }
                         .padding(horizontal = if (selected) 18.dp else 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box {
-                        Icon(if (selected) item.selectedIcon else item.icon, null, Modifier.size(20.dp), tint = fg)
-                        if (item.badge > 0) {
-                            Box(
-                                Modifier.align(Alignment.TopEnd).offset(8.dp, (-6).dp).height(16.dp).widthIn(min = 16.dp)
-                                    .clip(RoundedCornerShape(8.dp)).background(Color(0xFFF23F43)).padding(horizontal = 4.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(if (item.badge > 99) "99+" else item.badge.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                            }
-                        }
-                    }
                     // The label only when it fits whole (a cut-off "Vi…" helps nobody); the tab keeps its name for
                     // TalkBack either way.
-                    var labelFits by remember(item.label) { mutableStateOf(true) }
-                    if (selected && labelFits) {
-                        // A count on the icon reaches past it: the name starts clear of it.
-                        Spacer(Modifier.width(if (item.badge > 0) 14.dp else 8.dp))
+                    var labelFits by remember(item.label, item.badge > 0) { mutableStateOf(true) }
+                    val named = selected && labelFits
+                    // The count sits at the icon's upper right corner, clear of the icon itself; next to a name it
+                    // comes after the name instead.
+                    Box {
+                        Icon(if (selected) item.selectedIcon else item.icon, null, Modifier.size(20.dp), tint = fg)
+                        if (item.badge > 0 && !named) TabCount(item.badge, Modifier.align(Alignment.TopEnd).offset(12.dp, (-10).dp))
+                    }
+                    if (named) {
+                        Spacer(Modifier.width(8.dp))
                         Text(
                             item.label, style = MaterialTheme.typography.labelLarge, color = fg, maxLines = 1, softWrap = false,
-                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false },
+                            overflow = TextOverflow.Clip, onTextLayout = { if (it.hasVisualOverflow) labelFits = false }, modifier = Modifier.weight(1f, fill = false),
                         )
+                        if (item.badge > 0) {
+                            Spacer(Modifier.width(6.dp))
+                            TabCount(item.badge)
+                        }
                     }
                 }
             }
+        }
+    }
+}
+
+/** The red count of a tab. The tab is 48 dp whatever the text size, so the count stops growing at 1.15x. */
+@Composable
+fun TabCount(n: Int, modifier: Modifier = Modifier) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, density.fontScale.coerceAtMost(1.15f)),
+    ) {
+        Box(
+            modifier.height(16.dp).widthIn(min = 16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFF23F43)).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(if (n > 99) "99+" else n.toString(), color = Color.White, style = MaterialTheme.typography.labelSmall, maxLines = 1)
         }
     }
 }

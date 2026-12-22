@@ -396,7 +396,7 @@ fun MentionsTab() {
                 CtrlSquareButton(Icons.Outlined.Refresh, stringResource(R.string.refresh), onClick = { load() })
             }
         }
-        item { Chips(listOf(false to stringResource(R.string.mentions), true to stringResource(R.string.saved)), saved, Modifier.padding(horizontal = Gutter, vertical = 4.dp)) { saved = it } }
+        item { Chips(listOf(false to stringResource(R.string.mentions), true to stringResource(R.string.saved)), saved) { saved = it } }
         when {
             error != null && list.isEmpty() -> item { ErrorView(error!!) { load() } }
             loading && list.isEmpty() -> item { LoadingView() }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,8 +131,15 @@ class AppContainer(val context: Context) {
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so the lock goes, you're
      * signed out of Fluxer on this phone and its cached pictures are deleted (as FluxCtrl for Linux does).
      */
-    suspend fun forgetEverything() {
+    suspend fun forgetEverything() = withContext(NonCancellable) {
+        // To the end, also when the lock screen goes meanwhile (the phone is turned): the lock may only go once the
+        // account behind it is gone, whatever fails in signing out.
         runCatching { signOut() }
+        withContext(Dispatchers.Main) {
+            session.value?.stop()
+            session.value = null
+            account.forget()
+        }
         vault.disable()
         AppLock.markUnlocked()
     }

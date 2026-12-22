@@ -132,7 +132,7 @@ class AppContainer(val context: Context) {
      * signed out of Fluxer on this phone and its cached pictures are deleted (as FluxCtrl for Linux does).
      */
     suspend fun forgetEverything() = withContext(NonCancellable) {
-        // To the end, also when the lock screen goes meanwhile (the phone is turned): the lock may only go once the
+        // To the end, also when the lock screen goes meanwhile (the app is closed): the lock may only go once the
         // account behind it is gone, whatever fails in signing out.
         runCatching { signOut() }
         withContext(Dispatchers.Main) {

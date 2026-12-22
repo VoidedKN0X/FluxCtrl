@@ -9,7 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Checked on a phone before this release was published: start signed in with a made-up account on a stand-in server, the unread counts in the tab bar and the landscape rail, light and dark, large text, four languages. The app lock's reset was checked by reading the code, not on the phone.
 
 ### Fixed
-- **"Forgot PIN?" always signs out before the app lock goes.** When signing out was interrupted, by turning the phone for example, the lock could go off while you were still signed in.
+- **"Forgot PIN?" always signs out before the app lock goes.** When signing out was interrupted, by closing the app for example, the lock could go off while you were still signed in.
 - **The unread count no longer covers the tab's icon.** It sits beside the icon, and after the name on the tab you're on.
 - **Inbox:** the choice between Mentions and Saved lines up with the title and the cards.
 

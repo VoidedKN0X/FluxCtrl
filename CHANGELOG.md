@@ -4,6 +4,16 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.4 (2026-12-23)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9, a made-up account and a stand-in server: updating from 0.1.3 with the app lock on keeps you signed in. On all three tabs, tapping the tab goes back to the top. Not tried: a real Fluxer server.
+
+### Fixed
+- **Tap the tab you're on to go back to the top** of its page, in the bar at the bottom and in the side rail in landscape. Until now that did nothing.
+
+### Behind the scenes
+- The "typing" line and the sign-in page's question to the server wait while the app isn't on screen. No difference in battery use was measured.
+
 ## v0.1.3 (2026-12-23)
 
 Checked on a phone before this release was published: start signed in with a made-up account on a stand-in server, the unread counts in the tab bar and the landscape rail, light and dark, large text, four languages. The app lock's reset was checked by reading the code, not on the phone.

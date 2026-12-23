@@ -1,6 +1,7 @@
 package com.vknxworks.fluxctrl.ui.chat
 
 import com.vknxworks.fluxctrl.ui.*
+import com.vknxworks.fluxctrl.ui.common.rememberOnScreen
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
 import com.vknxworks.fluxctrl.ui.screens.*
@@ -308,9 +309,11 @@ fun ChatScreen(channel: Long, around: Long) {
         }
     }
     // Typing names expire after 10 seconds.
+    val onScreen = rememberOnScreen()
     LaunchedEffect(channel) {
         while (true) {
             delay(2000)
+            onScreen()
             typingTick++
         }
     }

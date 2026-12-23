@@ -3,6 +3,10 @@ package com.vknxworks.fluxctrl.ui.home
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
+import com.vknxworks.fluxctrl.ui.nav.DmsRoute
+import com.vknxworks.fluxctrl.ui.nav.MentionsRoute
+import com.vknxworks.fluxctrl.ui.nav.ServersRoute
+import com.vknxworks.fluxctrl.ui.nav.rememberTabListState
 import com.vknxworks.fluxctrl.ui.screens.*
 import com.vknxworks.fluxctrl.ui.chat.*
 
@@ -143,7 +147,7 @@ fun ServersTab() {
             }
         }
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
+    LazyColumn(state = rememberTabListState(ServersRoute), modifier = Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
         item {
             TabTitle(stringResource(R.string.tab_communities), Modifier.statusBarsPadding(), status = connLabel(s)) {
                 CtrlSquareButton(Icons.Outlined.GroupAdd, stringResource(R.string.join_community), onClick = { joining = true })
@@ -259,7 +263,7 @@ fun DmsTab() {
     var newChat by remember { mutableStateOf(false) }
     val ids = st.privateList()
     LaunchedEffect(st.ready) { s.preloadPreviews() }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
+    LazyColumn(state = rememberTabListState(DmsRoute), modifier = Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
         item {
             TabTitle(stringResource(R.string.tab_chats), Modifier.statusBarsPadding(), status = connLabel(s)) {
                 CtrlSquareButton(Icons.Outlined.People, stringResource(R.string.friends), onClick = { nav.navigate(FriendsRoute) })
@@ -390,7 +394,7 @@ fun MentionsTab() {
     }
     // Loads on each visit (mentions come and go).
     LaunchedEffect(saved) { load() }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
+    LazyColumn(state = rememberTabListState(MentionsRoute), modifier = Modifier.fillMaxSize(), contentPadding = listPadding(0)) {
         item {
             TabTitle(stringResource(R.string.tab_inbox), Modifier.statusBarsPadding(), status = connLabel(s)) {
                 CtrlSquareButton(Icons.Outlined.Refresh, stringResource(R.string.refresh), onClick = { load() })

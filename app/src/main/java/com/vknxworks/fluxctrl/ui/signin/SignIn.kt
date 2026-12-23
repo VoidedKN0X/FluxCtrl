@@ -1,6 +1,7 @@
 package com.vknxworks.fluxctrl.ui.signin
 
 import com.vknxworks.fluxctrl.ui.*
+import com.vknxworks.fluxctrl.ui.common.rememberOnScreen
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
 import com.vknxworks.fluxctrl.ui.screens.*
@@ -365,10 +366,13 @@ fun IpAuthScreen() {
     }
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf(ctx.getString(R.string.waiting_approval)) }
+    // Asked only while this page is on screen, and at once when you come back from reading the e-mail.
+    val onScreen = rememberOnScreen()
     LaunchedEffect(Unit) {
         val rest = Rest(inst, "", c.http)
         while (isActive) {
             delay(3000)
+            onScreen()
             try {
                 val v = rest.ipPoll(SignInFlow.ticket)
                 if (v["completed"].bool() == true && v["token"].str() != null) {

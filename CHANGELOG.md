@@ -14,7 +14,7 @@ Checked on a phone before this release was published: start signed in with a mad
 - **Inbox:** the choice between Mentions and Saved lines up with the title and the cards.
 
 ### Changed
-- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes. It looks the same.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
 - **Switches in Settings** have the same icon tile as the other rows.
 
 ## v0.1.2 (2026-12-17)

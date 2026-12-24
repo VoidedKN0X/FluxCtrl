@@ -42,8 +42,8 @@ class KeptFile<T : Any>(
     var shut = false
         private set
 
-    /** Copies that can't be opened are kept aside. */
-    val hasAside: Boolean get() = asides().isNotEmpty()
+    /** Copies that can't be opened are kept aside. Not a first save that was cut off: there was never more of it. */
+    val hasAside: Boolean get() = asides().any { it.name.startsWith(name + ASIDE) }
 
     /** Reads the file; [empty] when there never was one, null when it can't be opened. */
     @Synchronized
@@ -64,7 +64,7 @@ class KeptFile<T : Any>(
         // The app ended after writing a save and before it took the file's place: it is the newest copy.
         read(tmp)?.let { if (tmp.renameTo(file)) return it }
         // The key works and this doesn't open: a first save that was cut off halfway. Kept, but nothing to wait for.
-        return if (keys.get(create = false) != null && setAside(tmp)) empty else null
+        return if (keys.get(create = false) != null && setAside(tmp, CUT_OFF)) empty else null
     }
 
     private fun read(from: File): T? {
@@ -77,6 +77,8 @@ class KeptFile<T : Any>(
     @Synchronized
     fun save(value: T): Boolean {
         if (shut) return false
+        // An earlier save that never took the file's place is the only copy there is: not written over.
+        if (!file.exists() && read(tmp) != null && !tmp.renameTo(file)) return false
         return runCatching {
             val sealed = keys.sealNew(encode(value).toByteArray(Charsets.UTF_8)) ?: return false
             SealedFile.writeAtomic(file, tmp, sealed)
@@ -103,21 +105,23 @@ class KeptFile<T : Any>(
         shut = false
     }
 
-    private fun setAside(from: File): Boolean {
+    private fun setAside(from: File, mark: String = ASIDE): Boolean {
         var time = System.currentTimeMillis()
-        while (File(dir, "$name$ASIDE-$time").exists()) time++
-        return from.renameTo(File(dir, "$name$ASIDE-$time"))
+        while (File(dir, "$name$mark-$time").exists()) time++
+        return from.renameTo(File(dir, "$name$mark-$time"))
     }
 
     /** Under every name earlier versions gave them, the newest first. */
     private fun asides(): List<File> =
-        dir.listFiles().orEmpty().filter { it.isFile && it.name.startsWith(name + ASIDE) }.sortedByDescending { it.name }
+        dir.listFiles().orEmpty().filter { it.isFile && (it.name.startsWith(name + ASIDE) || it.name.startsWith(name + CUT_OFF)) }
+            .sortedByDescending { it.name }
 
     companion object {
         private const val ASIDE = ".unreadable"
+        private const val CUT_OFF = ".cutoff"
 
         fun wipe(dir: File, name: String) {
-            fun left() = dir.listFiles { f -> f.name == name || f.name == "$name.tmp" || f.name.startsWith(name + ASIDE) }.orEmpty()
+            fun left() = dir.listFiles { f -> f.name == name || f.name == "$name.tmp" || f.name.startsWith(name + ASIDE) || f.name.startsWith(name + CUT_OFF) }.orEmpty()
             left().forEach { it.delete() }
             if (left().isNotEmpty()) throw java.io.IOException("not everything could be deleted")
         }

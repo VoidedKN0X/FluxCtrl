@@ -68,6 +68,26 @@ class KeptTest {
         assertArrayEquals("reading writes nothing", before, file.readBytes())
     }
 
+    @Test fun theOnlyCopyIsNeverWrittenOver() {
+        kept().save(listOf("a"))
+        val tmp = File(dir, file.name + ".tmp")
+        val k = kept()
+        assertEquals(listOf("a"), k.load())
+        assertTrue(file.renameTo(tmp))
+        val only = tmp.readBytes()
+        // Nothing can be renamed in it: a storage fault.
+        assertTrue(dir.setWritable(false))
+        try {
+            assertFalse(k.save(listOf("a", "b")))
+            assertArrayEquals(only, tmp.readBytes())
+            assertNull("not empty", kept().load())
+        } finally {
+            dir.setWritable(true)
+        }
+        assertTrue(k.save(listOf("a", "b")))
+        assertEquals(listOf("a", "b"), kept().load())
+    }
+
     @Test fun anOrdinaryFileIsSealed() {
         file.writeText("[a")
         assertEquals(listOf("a"), kept().load())
@@ -153,8 +173,10 @@ class KeptTest {
         kept().save(listOf("a"))
         File(dir, "$NAME.tmp").writeBytes(file.readBytes().copyOf(30))
         file.delete()
-        assertEquals(emptyList<String>(), kept().load())
-        assertEquals(30L, asides().single().length())
+        val k = kept()
+        assertEquals(emptyList<String>(), k.load())
+        assertEquals(30L, dir.listFiles()!!.single { it.name.startsWith("$NAME.cutoff") }.length())
+        assertFalse("nothing to tell or to wait for", k.hasAside)
     }
 
     @Test fun aDamagedFileIsKept() {
@@ -165,7 +187,7 @@ class KeptTest {
 
     @Test fun wipeTakesEverything() {
         kept().save(listOf("a"))
-        listOf("$NAME.unreadable", "$NAME.unreadable.17", "$NAME.unreadable-18", "$NAME.tmp", "another.json").forEach { File(dir, it).writeText("x") }
+        listOf("$NAME.cutoff-19", "$NAME.unreadable", "$NAME.unreadable.17", "$NAME.unreadable-18", "$NAME.tmp", "another.json").forEach { File(dir, it).writeText("x") }
         kept().wipe()
         assertEquals(listOf("another.json"), dir.list()!!.filter { !it.startsWith("data.key") })
     }
@@ -287,4 +309,14 @@ class KeptTest {
     }
 
     private companion object { const val NAME = "things.json" }
+
+    @Test fun theFirstSaveWorksWithALostKeyAndNothingStored() {
+        kept().save(listOf("a"))
+        file.delete()
+        phone.kill()
+        val k = kept()
+        assertEquals(emptyList<String>(), k.load())
+        assertTrue(k.save(listOf("b")))
+        assertEquals(listOf("b"), kept().load())
+    }
 }

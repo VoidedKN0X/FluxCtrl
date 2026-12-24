@@ -8,6 +8,8 @@ import com.vknxworks.fluxctrl.ui.screens.*
 import com.vknxworks.fluxctrl.ui.chat.*
 
 import com.vknxworks.fluxctrl.data.flux.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vknxworks.fluxctrl.ui.common.AccountUnreadable
 import androidx.compose.material.icons.outlined.*
 
 import androidx.compose.foundation.Canvas
@@ -219,6 +221,7 @@ fun WelcomeScreen() {
     val ctx = LocalContext.current
     val c = ctx.container
     val nav = LocalNavigator.current
+    val shut by c.account.unreadable.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var server by remember { mutableStateOf(c.settings.settings.value.lastServer.removePrefix("https://").ifEmpty { Instance.DEFAULT }) }
     var busy by remember { mutableStateOf(false) }
@@ -245,11 +248,14 @@ fun WelcomeScreen() {
         Text("FluxCtrl", style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(R.string.welcome_sub), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 32.dp))
         Spacer(Modifier.size(24.dp))
-        Field(stringResource(R.string.server), server, { server = it; error = null }, KeyboardType.Uri, last = true, onDone = { go() })
-        Text(stringResource(R.string.server_note), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter))
-        ErrorLine(error)
-        Spacer(Modifier.size(12.dp))
-        CtrlButton(stringResource(if (busy) R.string.looking_up else R.string.continue_), { go() }, Modifier.fillMaxWidth().padding(horizontal = Gutter), icon = Icons.Outlined.Login, enabled = !busy)
+        if (shut) AccountUnreadable()
+        else {
+            Field(stringResource(R.string.server), server, { server = it; error = null }, KeyboardType.Uri, last = true, onDone = { go() })
+            Text(stringResource(R.string.server_note), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter))
+            ErrorLine(error)
+            Spacer(Modifier.size(12.dp))
+            CtrlButton(stringResource(if (busy) R.string.looking_up else R.string.continue_), { go() }, Modifier.fillMaxWidth().padding(horizontal = Gutter), icon = Icons.Outlined.Login, enabled = !busy)
+        }
         Spacer(Modifier.size(12.dp))
         Group(footer = stringResource(R.string.welcome_footer)) {
             GroupRow(stringResource(R.string.settings), icon = Icons.Outlined.Tune, showChevron = true, onClick = { nav.navigate(SettingsRoute) })

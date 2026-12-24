@@ -55,6 +55,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -196,6 +198,10 @@ private fun MainScaffold() {
     } else listOf(0, 0, 0)
     val items = topDestinations.mapIndexed { i, d -> TabItem(stringResource(d.label), d.icon, d.selectedIcon, badges[i]) }
 
+    // One navigation host for both layouts: turning the phone keeps the page you were on and what you typed.
+    val shown = rememberUpdatedState(signedIn)
+    val host = remember(navController) { movableContentOf { AppNavHost(navController, shown.value) } }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark)) {
             if (maxWidth >= 600.dp) {
@@ -231,10 +237,10 @@ private fun MainScaffold() {
                         }
                         Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController, signedIn) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
-                PhoneLayout(navController, signedIn, selectedIndex >= 0, selectedIndex, items, ::selectTab)
+                PhoneLayout(host, selectedIndex >= 0, selectedIndex, items, ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -246,12 +252,12 @@ private fun MainScaffold() {
  * navigation bar). The bar shows on the main tabs; pushed screens get the full height.
  */
 @Composable
-private fun PhoneLayout(navController: NavHostController, signedIn: Boolean, showTabs: Boolean, selectedIndex: Int, items: List<TabItem>, onSelect: (Int) -> Unit) {
+private fun PhoneLayout(host: @Composable () -> Unit, showTabs: Boolean, selectedIndex: Int, items: List<TabItem>, onSelect: (Int) -> Unit) {
     val density = LocalDensity.current
     var overlayHeight by remember { mutableStateOf(0.dp) }
     CompositionLocalProvider(LocalBottomClearance provides if (showTabs) overlayHeight else 0.dp) {
         Box(Modifier.fillMaxSize()) {
-            AppNavHost(navController, signedIn)
+            host()
             AnimatedVisibility(
                 visible = showTabs,
                 enter = fadeIn() + slideInVertically { it / 2 },

@@ -6,6 +6,8 @@ import android.content.Intent
 import com.vknxworks.fluxctrl.AppContainer
 import com.vknxworks.fluxctrl.data.crypto.DataKeyStore
 import com.vknxworks.fluxctrl.data.crypto.SealedFile
+import com.vknxworks.fluxctrl.data.crypto.openSealed
+import com.vknxworks.fluxctrl.data.crypto.sealNew
 import com.vknxworks.fluxctrl.data.flux.ConnState
 import com.vknxworks.fluxctrl.data.flux.Rest
 import com.vknxworks.fluxctrl.data.flux.WebPush
@@ -44,9 +46,8 @@ class Push(private val app: AppContainer, private val keys: DataKeyStore) {
 
     private fun load(): State? {
         if (!file.exists()) return null
-        val key = keys.get(create = false) ?: return null
         return runCatching {
-            val lines = String(SealedFile.open(key, file.readBytes()), Charsets.UTF_8).split('\n')
+            val lines = String(keys.openSealed(file.readBytes()) ?: return null, Charsets.UTF_8).split('\n')
             State(WebPushKeys.fromSecret(lines[0])!!, lines[1], lines[2], lines.getOrElse(3) { "" })
         }.getOrNull()
     }
@@ -56,8 +57,7 @@ class Push(private val app: AppContainer, private val keys: DataKeyStore) {
             file.delete()
             return
         }
-        val key = keys.get(create = true) ?: return
-        val sealed = SealedFile.sealChecked(key, listOf(s.keys.toSecret(), s.token, s.distributor, s.endpoint).joinToString("\n").toByteArray()) ?: return
+        val sealed = keys.sealNew(listOf(s.keys.toSecret(), s.token, s.distributor, s.endpoint).joinToString("\n").toByteArray()) ?: return
         runCatching { SealedFile.writeAtomic(file, tmp, sealed) }
     }
 
@@ -101,8 +101,9 @@ class Push(private val app: AppContainer, private val keys: DataKeyStore) {
                 val body = jsonOf("platform" to "android_unified_push", "token" to s.endpoint, "app_id" to "stable")
                 sess.scope.launch { runCatching { sess.rest.post("/users/@me/mobile-devices/unregister", body) } }
             }
-            save(if (forget) null else s.copy(endpoint = ""))
+            if (!forget) save(s.copy(endpoint = ""))
         }
+        if (forget) save(null)
         status.value = Status.Off
     }
 

@@ -43,7 +43,7 @@ class AppContainer(val context: Context) {
 
     /** The key the Fluxer sign-in is sealed with at rest. */
     private val dataKeys = DataKeyStore(context.filesDir, KeystoreWrapper("fluxctrl_data_at_rest"))
-    val account = Account(context.filesDir, dataKeys)
+    val account = Account(context.filesDir, dataKeys, appScope, { toast(context.getString(R.string.not_saved)) })
 
     /** The app lock's PIN and fingerprint key (the shared Ctrl series lock). */
     val vault = LockVault(context, "fluxctrl")
@@ -70,6 +70,24 @@ class AppContainer(val context: Context) {
 
     init {
         AppLock.onLocked = { vault.close() }
+        // A saved sign-in that opens later than at the start (the phone's secure storage was busy): go on with it.
+        appScope.launch {
+            var shut = false
+            account.unreadable.collect {
+                if (it) shut = true
+                else if (shut) {
+                    shut = false
+                    withContext(Dispatchers.Main) {
+                        if (foreground) ensureSession()?.let {
+                            it.resume()
+                            it.check()
+                            it.windowState(true)
+                        }
+                    }
+                    applyBackground()
+                }
+            }
+        }
         // The network came back (or changed): check the Gateway connection at once instead of waiting for the next
         // heartbeat (Linux: GNetworkMonitor).
         runCatching {
@@ -106,10 +124,12 @@ class AppContainer(val context: Context) {
     /** The server said the token isn't valid any more (signed out elsewhere). */
     fun onSignedOutByServer() {
         calls.leave()
-        account.forget()
-        notifier.withdrawAll()
         session.value = null
-        applyBackground()
+        notifier.withdrawAll()
+        appScope.launch {
+            account.forget()
+            applyBackground()
+        }
         if (foreground) toast(context.getString(R.string.signed_out_by_server)) else notifier.signedOut()
     }
 
@@ -128,6 +148,13 @@ class AppContainer(val context: Context) {
     }
 
     /**
+     * The key behind the PIN can't be used any more and the fingerprint doesn't open the lock either. Unlike "Forgot
+     * PIN?" everything stays: nothing is encrypted with that key. The old lock stays until [pin] is saved, so cut off
+     * before that, this can be done again.
+     */
+    suspend fun replaceLostLock(pin: String): Unit = withContext(Dispatchers.Default) { vault.setUp(pin) }
+
+    /**
      * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so the lock goes, you're
      * signed out of Fluxer on this phone and its cached pictures are deleted (as FluxCtrl for Linux does).
      */
@@ -135,10 +162,14 @@ class AppContainer(val context: Context) {
         // To the end, also when the lock screen goes meanwhile (the app is closed): the lock may only go once the
         // account behind it is gone, whatever fails in signing out.
         runCatching { signOut() }
-        withContext(Dispatchers.Main) {
+        val gone = withContext(Dispatchers.Main) {
             session.value?.stop()
             session.value = null
             account.forget()
+        }
+        if (!gone) {
+            toast(context.getString(R.string.forgot_failed))
+            return@withContext
         }
         vault.disable()
         AppLock.markUnlocked()

@@ -796,14 +796,29 @@ class Store {
         }.toMutableList()
         val full = list.size >= requested
         val cm = messages.getOrPut(channel) { ChannelMessages() }
+        val waiting = stillWaiting(cm.list.filter { it.id == 0L }, list)
         if (older) {
             cm.moreBefore = full
-            list.addAll(cm.list)
-            cm.list = list.sortedBy { it.id }.distinctBy { it.id }.toMutableList()
+            list.addAll(cm.list.filter { it.id != 0L })
+            cm.list = (list.sortedBy { it.id }.distinctBy { it.id } + waiting).toMutableList()
         } else {
-            cm.list = list.sortedBy { it.id }.toMutableList()
+            cm.list = (list.sortedBy { it.id } + waiting).toMutableList()
             cm.moreBefore = full
             cm.atLatest = latest
+        }
+    }
+
+    /**
+     * Those of [pending] that aren't among [fetched] yet; the others did arrive. The history doesn't always carry the nonce:
+     * then it is a message of ours with the same text, made after we sent it (the clocks may differ a minute).
+     */
+    private fun stillWaiting(pending: List<Message>, fetched: List<Message>): List<Message> {
+        val mine = fetched.filter { it.author.id == me.id }.sortedBy { it.id }.toMutableList()
+        return pending.filter { p ->
+            val sentAt = Snowflake.timeMs(p.nonceStr()?.toLongOrNull() ?: return@filter true)
+            val it = mine.firstOrNull { it.nonceStr() == p.nonceStr() }
+                ?: mine.firstOrNull { it.nonceStr() == null && it.content.trim() == p.content.trim() && it.timeMs() >= sentAt - 60_000 }
+            it == null || !mine.remove(it)
         }
     }
 

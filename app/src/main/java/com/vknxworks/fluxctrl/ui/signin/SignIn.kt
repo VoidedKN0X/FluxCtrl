@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -215,6 +216,9 @@ private suspend fun handleAuth(ctx: android.content.Context, inst: Instance, cal
     }
 }
 
+/** The address in the field: what you [typed], also when you emptied it, else the server you used last. */
+internal fun serverField(typed: String?, last: String): String = typed ?: last.removePrefix("https://").ifEmpty { Instance.DEFAULT }
+
 /** The first screen without an account: which Fluxer server (fluxer.com or your own). */
 @Composable
 fun WelcomeScreen() {
@@ -223,7 +227,10 @@ fun WelcomeScreen() {
     val nav = LocalNavigator.current
     val shut by c.account.unreadable.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var server by remember { mutableStateOf(c.settings.settings.value.lastServer.removePrefix("https://").ifEmpty { Instance.DEFAULT }) }
+    val settings by c.settings.settings.collectAsStateWithLifecycle()
+    // What you typed, else the server you used last. This page can be made before the saved settings are read.
+    var typed by rememberSaveable { mutableStateOf<String?>(null) }
+    val server = serverField(typed, settings.lastServer)
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     fun go() {
@@ -250,7 +257,7 @@ fun WelcomeScreen() {
         Spacer(Modifier.size(24.dp))
         if (shut) AccountUnreadable()
         else {
-            Field(stringResource(R.string.server), server, { server = it; error = null }, KeyboardType.Uri, last = true, onDone = { go() })
+            Field(stringResource(R.string.server), server, { typed = it; error = null }, KeyboardType.Uri, last = true, onDone = { go() })
             Text(stringResource(R.string.server_note), style = MaterialTheme.typography.bodySmall, color = CtrlColors.Muted, modifier = Modifier.fillMaxWidth().padding(horizontal = Gutter))
             ErrorLine(error)
             Spacer(Modifier.size(12.dp))

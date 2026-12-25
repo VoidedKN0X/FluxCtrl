@@ -16,7 +16,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change.
 - **Damaged settings no longer count as none.** When the file with your settings couldn't be read, FluxCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, notifications leave out the text, others don't see you typing, and pictures load when you tap them. A file that is only unreadable for a moment is tried again by itself.
 - When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, FluxCtrl says so. Before, it came back at the next start without a word.
-- No settings file is saved while your settings can't be read, and FluxCtrl says so. It would have held the standard settings.
+- When you were signed out, the sign-in page could show fluxer.com instead of your own server, although its address was still saved. Now the server you used last shows (seen only in automatic tests).
+- No settings file is saved while your settings can't be read, and FluxCtrl says so. It would have held the standard settings (seen only in automatic tests).
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and FluxCtrl says so.

@@ -142,6 +142,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         }
     }
 
+    /** The saved settings for a settings file; null while they can't be read. See [SafePrefs.own]. */
+    suspend fun ownOrNull(): AppSettings? = safe.own()?.toSettings()
+
     private fun Preferences.toSettings() = AppSettings(
         notifications = this[K.notifications] ?: true,
         notificationText = this[K.notificationText] ?: true,

@@ -181,7 +181,11 @@ class AppContainer(val context: Context) {
             session.value?.stop()
             session.value = null
         }
-        vault.disable()
+        // The account is gone; it can be done again for the lock alone.
+        if (runCatching { vault.disable() }.isFailure) {
+            toast(context.getString(R.string.lock_off_failed))
+            return@withContext
+        }
         AppLock.markUnlocked()
     }
 

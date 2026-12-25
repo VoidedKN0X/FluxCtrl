@@ -4,6 +4,26 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.5 (2026-12-25)
+
+### Fixed
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. FluxCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your sign-in. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- **A saved sign-in that can't be opened no longer looks like signed out.** FluxCtrl says what happened, keeps it exactly as it was saved, and tries again by itself. Signing in again is your choice.
+- Turning the phone keeps the page you are on and what you were typing.
+- When a server has several addresses and the first ones lead nowhere, which can happen with a VPN, FluxCtrl tries them side by side instead of waiting for one after the other.
+- **A message goes out once.** When the connection ended before the answer, FluxCtrl could send the same message again by itself. It now marks the message "Maybe sent", and the mark goes by itself when the message is in the chat.
+- A message that wasn't sent stays in the chat when it loads again. Before, it disappeared.
+- A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change.
+- **Damaged settings no longer count as none.** When the file with your settings couldn't be read, FluxCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, notifications leave out the text, others don't see you typing, and pictures load when you tap them. A file that is only unreadable for a moment is tried again by itself.
+- When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, FluxCtrl says so. Before, it came back at the next start without a word.
+
+### Security
+- **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and FluxCtrl says so.
+- **A damaged lock file no longer opens the app.** Android reads such a file as an empty one, so FluxCtrl took it for "no app lock". The lock is now saved in two places with a checksum. If one is damaged, the other counts and your PIN keeps working. If both are, the app stays locked.
+- New keys for the PIN and your sign-in are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- Without a key, your sign-in is not saved, and never saved unencrypted.
+- A key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v0.1.4 (2026-12-23)
 
 Checked before this release was published, with test builds on a Samsung Galaxy S9, a made-up account and a stand-in server: updating from 0.1.3 with the app lock on keeps you signed in. On all three tabs, tapping the tab goes back to the top. Not tried: a real Fluxer server.

@@ -127,24 +127,37 @@ class AppContainer(val context: Context) {
         session.value = null
         notifier.withdrawAll()
         appScope.launch {
-            account.forget()
+            forgetSignIn()
             applyBackground()
         }
         if (foreground) toast(context.getString(R.string.signed_out_by_server)) else notifier.signedOut()
     }
 
-    /** Signs out: the server ends the session, then everything about the account goes from this phone. */
-    suspend fun signOut() {
+    /** The sign-in goes from this phone; when that doesn't work it comes back at the next start, so that is said. */
+    private suspend fun forgetSignIn() {
+        if (!account.forget()) toast(context.getString(R.string.sign_in_not_deleted))
+    }
+
+    /** Signs out: everything about the account goes from this phone, then the server ends the session. False: still signed in, nothing changed. */
+    suspend fun signOut(): Boolean {
         withContext(Dispatchers.Main) {
+            // On the phone first: when that doesn't work nothing has changed, and the session isn't ended behind your back.
+            if (!account.forget()) {
+                toast(context.getString(R.string.sign_in_not_deleted))
+                return@withContext false
+            }
             calls.leave()
             push.stop(forget = true)
-            session.value?.signOut()
+            val old = session.value
             session.value = null
-            account.forget()
             notifier.withdrawAll()
-        }
+            // Without an answer you're still signed out here.
+            old?.signOut()
+            true
+        }.let { if (!it) return false }
         withContext(Dispatchers.IO) { images.clear() }
         applyBackground()
+        return true
     }
 
     /**
@@ -161,15 +174,12 @@ class AppContainer(val context: Context) {
     suspend fun forgetEverything() = withContext(NonCancellable) {
         // To the end, also when the lock screen goes meanwhile (the app is closed): the lock may only go once the
         // account behind it is gone, whatever fails in signing out.
-        runCatching { signOut() }
-        val gone = withContext(Dispatchers.Main) {
+        // [Account.forget] once more: what fails after the deletion doesn't keep the lock on.
+        val gone = runCatching { signOut() }.getOrElse { withContext(Dispatchers.Main) { account.forget() } }
+        if (!gone) return@withContext
+        withContext(Dispatchers.Main) {
             session.value?.stop()
             session.value = null
-            account.forget()
-        }
-        if (!gone) {
-            toast(context.getString(R.string.forgot_failed))
-            return@withContext
         }
         vault.disable()
         AppLock.markUnlocked()

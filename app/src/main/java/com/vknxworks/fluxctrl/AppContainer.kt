@@ -113,7 +113,7 @@ class AppContainer(val context: Context) {
     /** After a sign-in: keep the token, connect, show the tabs. */
     fun signedIn(signIn: SignIn): Boolean {
         if (!account.save(signIn)) return false
-        appScope.launch { settings.update { it.copy(lastServer = signIn.instance.origin) } }
+        appScope.launch { settings.remember { it.copy(lastServer = signIn.instance.origin) } }
         session.value?.stop()
         session.value = null
         ensureSession()

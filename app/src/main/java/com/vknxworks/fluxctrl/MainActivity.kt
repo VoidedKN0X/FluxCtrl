@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vknxworks.fluxctrl.ui.components.SettingsNotice
 import com.vknxworks.fluxctrl.ui.lock.AppLock
 import com.vknxworks.fluxctrl.ui.lock.AppLockGate
 import com.vknxworks.fluxctrl.ui.lock.GuardWindow
@@ -161,7 +162,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             FluxCtrlTheme(dark) {
-                AppLockGate { AppRoot() }
+                AppLockGate {
+                    AppRoot()
+                    SettingsNotice(c.settings.safe)
+                }
             }
         }
     }

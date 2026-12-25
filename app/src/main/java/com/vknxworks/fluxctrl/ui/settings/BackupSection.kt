@@ -95,7 +95,11 @@ fun BackupGroup() {
             stringResource(R.string.backup_save),
             stringResource(R.string.backup_save_sub),
             icon = Icons.Outlined.FileDownload,
-            onClick = { AppLock.expectReturn(); save.launch("fluxctrl-settings-${LocalDate.now()}.json") },
+            onClick = {
+                // The file would say nothing of the settings that are there.
+                if (c.settings.safe.unreadable.value) toast(R.string.settings_unreadable)
+                else { AppLock.expectReturn(); save.launch("fluxctrl-settings-${LocalDate.now()}.json") }
+            },
         )
         GroupRow(
             stringResource(R.string.backup_restore),
@@ -116,13 +120,13 @@ fun BackupGroup() {
                     val app = context.applicationContext
                     // In the app's scope, so leaving Settings straight away doesn't stop the import halfway.
                     c.appScope.launch {
-                        c.settings.update { SettingsBackups.apply(b, it, c.account.signedIn) }
+                        val saved = c.settings.update { SettingsBackups.apply(b, it, c.account.signedIn) }
                         c.applyBackground()
-                        withContext(Dispatchers.Main) {
+                        if (saved) withContext(Dispatchers.Main) {
                             b.wallpaperColour?.let { PulseAccent.set(it) }
                             b.reduceTransparency?.let { PulseAccent.changeReduceTransparency(it) }
                         }
-                        withContext(Dispatchers.Main) { Toast.makeText(app, R.string.backup_restored, Toast.LENGTH_LONG).show() }
+                        withContext(Dispatchers.Main) { Toast.makeText(app, if (saved) R.string.backup_restored else R.string.settings_unreadable_failed, Toast.LENGTH_LONG).show() }
                     }
                 }) { Text(stringResource(R.string.backup_restore_confirm)) }
             },

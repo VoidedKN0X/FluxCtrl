@@ -577,4 +577,13 @@
     <string name="start_empty_failed">Das hat nicht geklappt. Es wurde nichts gelöscht. Versuche es später noch einmal.</string>
     <string name="not_saved">Deine Anmeldung ist noch nicht gespeichert: Der sichere Speicher des Telefons gibt den Schlüssel nicht heraus. FluxCtrl versucht es weiter, solange die App offen ist.</string>
     <string name="forgot_failed">Es konnte nicht alles gelöscht werden, daher bleibt die Sperre an. Versuche es noch einmal.</string>
+    <string name="settings_unreadable">Deine Einstellungen können nicht gelesen werden</string>
+    <string name="settings_unreadable_body">Die Datei mit deinen Einstellungen ist beschädigt oder leer. Es wurde nichts geändert. Solange sie nicht gelesen werden kann, gelten die Standardeinstellungen, wobei alles eingeschaltet ist, was etwas verbirgt oder schützt, und Änderungen an Einstellungen werden nicht gespeichert.</string>
+    <string name="settings_unreadable_try_again">Erneut versuchen</string>
+    <string name="settings_unreadable_start_over">Neu beginnen</string>
+    <string name="settings_unreadable_still">Die Einstellungen können immer noch nicht gelesen werden.</string>
+    <string name="settings_unreadable_sure">Mit den Standardeinstellungen neu beginnen?</string>
+    <string name="settings_unreadable_sure_body">Deine eigenen Einstellungen musst du neu vornehmen. Optionen wie „In Screenshots verbergen“ sind dann aus. Die beschädigte Datei wird aufbewahrt.</string>
+    <string name="settings_unreadable_back">Zurück</string>
+    <string name="settings_unreadable_failed">Das hat nicht geklappt.</string>
 </resources>

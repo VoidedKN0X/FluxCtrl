@@ -606,4 +606,13 @@
     <string name="start_empty_failed">That didn\'t work. Nothing was deleted. Try again later.</string>
     <string name="not_saved">Your sign-in isn\'t saved yet: the phone\'s secure storage doesn\'t give the key. FluxCtrl keeps trying while it is open.</string>
     <string name="forgot_failed">Not everything could be deleted, so the lock stays on. Try again.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>

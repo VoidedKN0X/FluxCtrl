@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.fluxctrl.R
@@ -14,12 +12,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import java.io.File
 import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "fluxctrl")
+/** Only for [SettingsRepository.safe]: nothing else reads or writes it. */
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "fluxctrl")
 
 /** How long FluxCtrl can be in the background before the app lock asks again (-1: only after a restart). */
 enum class LockTimeout(@StringRes val label: Int, val millis: Long) {
@@ -114,12 +113,18 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val lastTab = stringPreferencesKey("last_tab")
     }
 
-    /** The saved settings; if the settings file can't be read, the defaults instead of a crash. */
-    private val prefs: Flow<Preferences> = context.appDataStore.data.catch { e ->
-        if (e is IOException) emit(emptyPreferences()) else throw e
+    /** The saved settings; while they can't be read, the defaults with everything that hides something on. */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/fluxctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+        it[K.notificationText] = false
+        it[K.sendTyping] = false
+        it[K.loadMedia] = LoadMedia.TAP.key
     }
 
-    private val current = MutableStateFlow(AppSettings())
+    private val prefs: Flow<Preferences> = safe.dataOrCautious
+
+    private val current = MutableStateFlow(safe.cautious.toSettings())
     private val read = MutableStateFlow(false)
 
     /** The settings; the defaults until the saved ones have been read (see [loaded]). */
@@ -162,10 +167,15 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         lastTab = this[K.lastTab] ?: "chats",
     )
 
-    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app. */
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        try {
-            context.appDataStore.edit { p ->
+    /** Something the app remembers by itself (the tab shown last): while the settings can't be read, that isn't worth a word. */
+    suspend fun remember(transform: (AppSettings) -> AppSettings) {
+        if (!safe.unreadable.value) update(transform)
+    }
+
+    /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app, and this is false. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
+        return try {
+            safe.edit { p ->
                 val s = transform(p.toSettings())
                 p[K.notifications] = s.notifications
                 p[K.notificationText] = s.notificationText
@@ -190,13 +200,15 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
                 p[K.lastServer] = s.lastServer
                 p[K.lastTab] = s.lastTab
             }
+            true
         } catch (e: IOException) {
-            // Nothing to do: the settings stay as they were.
+            // The settings stay as they were.
+            false
         }
     }
 
     /** Puts an emoji first in the recent list (at most 24), as on Linux. */
-    suspend fun usedEmoji(e: String) = update { s -> s.copy(recentEmoji = (listOf(e) + s.recentEmoji.filter { it != e }).take(24)) }
+    suspend fun usedEmoji(e: String) = remember { s -> s.copy(recentEmoji = (listOf(e) + s.recentEmoji.filter { it != e }).take(24)) }
 }
 
 private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =

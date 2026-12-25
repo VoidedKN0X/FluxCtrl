@@ -162,7 +162,7 @@ private fun MainScaffold() {
             restoreState = true
         }
         val key = topDestinations[i].key
-        c.appScope.launch { c.settings.update { it.copy(lastTab = key) } }
+        c.appScope.launch { c.settings.remember { it.copy(lastTab = key) } }
     }
 
     val navigator = remember(navController) { Navigator(navController) { key -> topDestinations.indexOfFirst { it.key == key }.takeIf { it >= 0 }?.let { selectTab(it) } } }

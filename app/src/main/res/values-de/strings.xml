@@ -139,7 +139,9 @@
     <string name="tag_app">APP</string>
     <string name="tag_webhook">WEBHOOK</string>
     <string name="not_sent">Senden fehlgeschlagen: %1$s. Lange drücken zum Wiederholen oder Löschen.</string>
+    <string name="maybe_sent">Der Server hat nicht geantwortet, daher ist nicht sicher, ob das gesendet wurde. Sieh erst im Chat nach. Lange drücken zum Wiederholen oder Löschen.</string>
     <string name="not_sent_title">Nachricht nicht gesendet</string>
+    <string name="maybe_sent_title">Vielleicht gesendet</string>
     <string name="sys_added">%1$s hat %2$s zur Gruppe hinzugefügt.</string>
     <string name="sys_left">%1$s hat die Gruppe verlassen.</string>
     <string name="sys_call">%1$s hat einen Anruf gestartet.</string>
@@ -350,6 +352,7 @@
     <string name="ch_messages">Nachrichten</string>
     <string name="err_captcha">Die Anmeldeprüfung konnte nicht gelöst werden. Versuch es noch einmal.</string>
     <string name="err_network">Server nicht erreichbar. Prüfe deine Verbindung.</string>
+    <string name="err_no_answer">Der Server hat nicht geantwortet, daher ist nicht sicher, ob das ausgeführt wurde. Sieh erst nach, bevor du es noch einmal machst.</string>
     <string name="err_slow_down">Zu viele Anfragen. Versuche es gleich noch einmal.</string>
     <string name="err_too_big">Diese Datei ist zu groß für diesen Server.</string>
     <string name="err_unexpected">Der Server hat etwas geschickt, das FluxCtrl nicht versteht.</string>

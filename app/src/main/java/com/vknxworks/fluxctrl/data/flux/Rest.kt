@@ -38,7 +38,10 @@ sealed class ApiError(msg: String) : Exception(msg) {
 
     /** Too many retries after rate limits. */
     class RateLimited : ApiError("the server is rate limiting: try again in a moment")
-    class Network(why: String) : ApiError("couldn't reach the server ($why)")
+    open class Network(why: String) : ApiError("couldn't reach the server ($why)")
+
+    /** A change went out and no answer came: it isn't known whether the server carried it out. */
+    class NoAnswer : Network("no answer")
     class Decode(why: String) : ApiError("the server sent something unexpected ($why)")
 }
 
@@ -90,7 +93,9 @@ class Rest(
                     body.files.forEachIndexed { i, f -> addFormDataPart("files[$i]", f.name(), f.data.toRequestBody(f.mime.toMediaTypeOrNull())) }
                 }.build()
             }
-            val b = Request.Builder().url(instance.api + "/v1" + path).method(method, rb)
+            // What only asks for something may go again by itself; a change goes out once.
+            val once = if (method == "GET" || path in READS) null else Once(rb ?: ByteArray(0).toRequestBody(null))
+            val b = Request.Builder().url(instance.api + "/v1" + path).method(method, once ?: rb)
                 .header("User-Agent", USER_AGENT)
                 .header("X-Fluxer-Features", FEATURES)
                 .header("Accept-Language", lang())
@@ -105,7 +110,7 @@ class Rest(
                         Triple(resp.code, json, resp.header("retry-after")?.toDoubleOrNull())
                     }
                 } catch (e: IOException) {
-                    throw ApiError.Network(short(e))
+                    throw if (once?.sent == true && mayBeDone(path)) ApiError.NoAnswer() else ApiError.Network(short(e))
                 }
             }
             if (status in 200..299) return json
@@ -149,6 +154,12 @@ class Rest(
 
     companion object {
         private val JSON = "application/json".toMediaType()
+
+        /** These are a POST, but only ask for something. */
+        private val READS = setOf("/search/messages", "/users/@me/preload-messages")
+
+        /** Whether an unanswered change may have been carried out: a sign-in just didn't work. */
+        internal fun mayBeDone(path: String) = !path.startsWith("/auth/")
         val USER_AGENT = "FluxCtrl/${BuildConfig.VERSION_NAME.substringBefore('-')} (Android)"
 
         /** What every request declares it understands (threads and forums; FluxCtrl hides stages). */

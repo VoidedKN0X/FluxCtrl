@@ -168,7 +168,9 @@
     <string name="tag_app">APP</string>
     <string name="tag_webhook">WEBHOOK</string>
     <string name="not_sent">Couldn\'t send: %1$s. Long-press to retry or delete.</string>
+    <string name="maybe_sent">The server didn\'t answer, so it isn\'t known whether this was sent. Look in the chat first. Long-press to retry or delete.</string>
     <string name="not_sent_title">Message not sent</string>
+    <string name="maybe_sent_title">Maybe sent</string>
     <string name="sys_added">%1$s added %2$s to the group.</string>
     <string name="sys_left">%1$s left the group.</string>
     <string name="sys_call">%1$s started a call.</string>
@@ -379,6 +381,7 @@
     <string name="ch_messages">Messages</string>
     <string name="err_captcha">The sign-in check couldn\'t be solved. Try again.</string>
     <string name="err_network">Can\'t reach the server. Check your connection.</string>
+    <string name="err_no_answer">The server didn\'t answer, so it isn\'t known whether this was carried out. Check first before you do it again.</string>
     <string name="err_slow_down">Too many requests. Try again in a moment.</string>
     <string name="err_too_big">That file is too big for this server.</string>
     <string name="err_unexpected">The server sent something FluxCtrl doesn\'t understand.</string>

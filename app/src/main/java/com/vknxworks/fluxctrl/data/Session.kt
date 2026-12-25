@@ -63,7 +63,7 @@ class Session(
     val conn = MutableStateFlow<ConnState>(ConnState.Connecting)
 
     /** Messages that didn't go (by nonce): why, shown under them until retried or deleted. */
-    val failed = mutableStateMapOf<String, String>()
+    val failed = mutableStateMapOf<String, Throwable>()
 
     private var gateway: Gateway? = null
     var viewing: Long? = null

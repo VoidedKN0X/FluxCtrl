@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.chat
 
+import com.vknxworks.fluxctrl.data.flux.ApiError
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -224,7 +225,8 @@ fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (Str
 @Composable
 fun PendingMenu(s: Session, m: Message, state: ComposerState, onSend: () -> Unit, onDismiss: () -> Unit) {
     val nonce = m.nonceStr() ?: return
-    MenuSheet(stringResource(R.string.not_sent_title), onDismiss) {
+    val unsure = remember(nonce) { s.failed[nonce] is ApiError.NoAnswer }
+    MenuSheet(stringResource(if (unsure) R.string.maybe_sent_title else R.string.not_sent_title), onDismiss) {
         SheetAction(stringResource(R.string.try_again), Icons.Outlined.Refresh, onClick = {
             onDismiss()
             s.store.removePending(m.channelId, nonce)

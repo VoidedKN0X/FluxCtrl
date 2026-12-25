@@ -139,7 +139,9 @@
     <string name="tag_app">APP</string>
     <string name="tag_webhook">WEBHOOK</string>
     <string name="not_sent">Envoi impossible : %1$s. Appuyez longuement pour réessayer ou supprimer.</string>
+    <string name="maybe_sent">Le serveur n\'a pas répondu, on ne sait donc pas si le message est parti. Regardez d\'abord dans la discussion. Appuyez longuement pour réessayer ou supprimer.</string>
     <string name="not_sent_title">Message non envoyé</string>
+    <string name="maybe_sent_title">Peut-être envoyé</string>
     <string name="sys_added">%1$s a ajouté %2$s au groupe.</string>
     <string name="sys_left">%1$s a quitté le groupe.</string>
     <string name="sys_call">%1$s a lancé un appel.</string>
@@ -350,6 +352,7 @@
     <string name="ch_messages">Messages</string>
     <string name="err_captcha">La vérification de connexion n\'a pas pu être résolue. Réessayez.</string>
     <string name="err_network">Impossible de joindre le serveur. Vérifiez votre connexion.</string>
+    <string name="err_no_answer">Le serveur n\'a pas répondu, on ne sait donc pas si cela a été fait. Vérifiez avant de recommencer.</string>
     <string name="err_slow_down">Trop de requêtes. Réessayez dans un instant.</string>
     <string name="err_too_big">Ce fichier est trop volumineux pour ce serveur.</string>
     <string name="err_unexpected">Le serveur a envoyé quelque chose que FluxCtrl ne comprend pas.</string>

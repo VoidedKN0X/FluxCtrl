@@ -135,7 +135,9 @@
     <string name="tag_app">APP</string>
     <string name="tag_webhook">WEBHOOK</string>
     <string name="not_sent">Versturen mislukt: %1$s. Houd ingedrukt om opnieuw te proberen of te verwijderen.</string>
+    <string name="maybe_sent">De server antwoordde niet, dus het is niet zeker of dit is verstuurd. Kijk eerst in de chat. Houd ingedrukt om opnieuw te proberen of te verwijderen.</string>
     <string name="not_sent_title">Bericht niet verstuurd</string>
+    <string name="maybe_sent_title">Misschien verstuurd</string>
     <string name="sys_added">%1$s heeft %2$s aan de groep toegevoegd.</string>
     <string name="sys_left">%1$s heeft de groep verlaten.</string>
     <string name="sys_call">%1$s startte een gesprek.</string>
@@ -346,6 +348,7 @@
     <string name="ch_messages">Berichten</string>
     <string name="err_captcha">De aanmeldcontrole kon niet worden opgelost. Probeer het opnieuw.</string>
     <string name="err_network">Kan de server niet bereiken. Controleer je verbinding.</string>
+    <string name="err_no_answer">De server antwoordde niet, dus het is niet zeker of dit is uitgevoerd. Kijk het eerst na voor je het opnieuw doet.</string>
     <string name="err_slow_down">Te veel verzoeken. Probeer het zo opnieuw.</string>
     <string name="err_too_big">Dat bestand is te groot voor deze server.</string>
     <string name="err_unexpected">De server stuurde iets wat FluxCtrl niet begrijpt.</string>

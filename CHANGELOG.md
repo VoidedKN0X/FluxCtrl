@@ -6,18 +6,20 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.5 (2026-12-25)
 
+Checked before this release was published, on a Samsung Galaxy S9 with a made-up Fluxer server. A build like the released one, updated from 0.1.4 with the app lock on: the PIN and the sign-in were kept, and a wrong PIN was refused. When the server took a message and the connection ended before its answer, 0.1.4 sent it twice, and this version once. A message that never reached the server stayed in the chat with a note, also after leaving the chat and opening it again; closing the app removed it. On its own: the lock turned on, off and on again, and after signing out the sign-in page kept the own server's address, also after three restarts. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with damaged settings FluxCtrl said so, and Try again brought them back once the file was good; Start over asked first, put the damaged file aside and kept the sign-in; "Forgot PIN?" signed out and removed the lock. Not tried on a phone: full storage, a web page in place of the server's answer, a sign-in that can't be opened, a lock file damaged in both places, several addresses for one server, calls, notifications, and the fingerprint.
+
 ### Fixed
 - **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. FluxCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your sign-in. If the secure storage only didn't answer, it says that instead of counting a wrong try.
 - **A saved sign-in that can't be opened no longer looks like signed out.** FluxCtrl says what happened, keeps it exactly as it was saved, and tries again by itself. Signing in again is your choice.
 - Turning the phone keeps the page you are on and what you were typing.
 - When a server has several addresses and the first ones lead nowhere, which can happen with a VPN, FluxCtrl tries them side by side instead of waiting for one after the other.
-- **A message goes out once.** When the connection ended before the answer, FluxCtrl could send the same message again by itself. It now marks the message "Maybe sent", and the mark goes by itself when the message is in the chat.
-- A message that wasn't sent stays in the chat when it loads again. Before, it disappeared.
+- **A message goes out once.** When the connection ended before the answer, FluxCtrl could send the same message again by itself. It now says under the message that it isn't known whether it was sent, and that goes by itself when the message is in the chat.
+- A message that wasn't sent stays in the chat when it loads again, until FluxCtrl is closed. Before, it disappeared.
 - A web page that something in between sends, such as a proxy's sign-in page, is no longer taken as the server's answer to a change.
 - **Damaged settings no longer count as none.** When the file with your settings couldn't be read, FluxCtrl started with the standard settings without a word, and the next change replaced your own. Now it says so, changes nothing, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, notifications leave out the text, others don't see you typing, and pictures load when you tap them. A file that is only unreadable for a moment is tried again by itself.
 - When you sign out and the sign-in can't be deleted from the phone, usually because its storage is full, FluxCtrl says so. Before, it came back at the next start without a word.
-- When you were signed out, the sign-in page could show fluxer.com instead of your own server, although its address was still saved. Now the server you used last shows (seen only in automatic tests).
-- No settings file is saved while your settings can't be read, and FluxCtrl says so. It would have held the standard settings (seen only in automatic tests).
+- When you were signed out, the sign-in page could show fluxer.com instead of your own server, although its address was still saved. Now the server you used last shows.
+- No settings file is saved while your settings can't be read, and FluxCtrl says so. It would have held the standard settings (checked only in automatic tests).
 
 ### Security
 - **The app lock only goes off once that is saved.** On a phone with full storage, turning it off could delete its keys although "off" wasn't saved, and at the next start no PIN opened the lock any more. Now the lock stays on, your PIN keeps working, and FluxCtrl says so.

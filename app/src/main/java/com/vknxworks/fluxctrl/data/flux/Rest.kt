@@ -107,6 +107,8 @@ class Rest(
                     client.newCall(b.build()).execute().use { resp ->
                         val bytes = resp.body?.bytes() ?: ByteArray(0)
                         val json: JsonElement = if (bytes.isEmpty()) JsonNull else runCatching { PlainJson.parseToJsonElement(String(bytes)) }.getOrDefault(JsonNull)
+                        // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
+                        if (once != null && resp.isSuccessful && String(bytes).trimStart().startsWith("<")) throw ApiError.Decode("a web page")
                         Triple(resp.code, json, resp.header("retry-after")?.toDoubleOrNull())
                     }
                 } catch (e: IOException) {

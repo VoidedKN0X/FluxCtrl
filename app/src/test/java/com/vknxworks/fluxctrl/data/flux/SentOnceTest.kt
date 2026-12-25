@@ -58,4 +58,21 @@ class SentOnceTest {
             assertEquals(1, taken(kept) { port, http -> client(port, http).deleteMessage(1, 2) })
         }
     }
+
+    /** A proxy's sign-in page with "200 OK" isn't the server's answer; an empty one, {} and true are. */
+    @Test fun aWebPageIsNoAnswer() {
+        fun error(answer: String): Throwable? = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { server ->
+            thread(isDaemon = true) {
+                val c = runCatching { server.accept() }.getOrNull() ?: return@thread
+                val r = c.getInputStream().bufferedReader()
+                val head = generateSequence { r.readLine()?.ifEmpty { null } }.toList()
+                repeat(head.firstOrNull { it.startsWith("Content-Length: ") }?.substringAfter(": ")?.toInt() ?: 0) { r.read() }
+                c.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${answer.length}\r\n\r\n$answer".toByteArray())
+                c.close()
+            }
+            runBlocking { runCatching { client(server.localPort, OkHttpClient()).deleteMessage(1, 2) }.exceptionOrNull() }
+        }
+        for (answer in listOf("", "{}", "true")) assertEquals(answer, null, error(answer))
+        assertTrue(error("\n<!doctype html><html><body>Sign in</body></html>") != null)
+    }
 }

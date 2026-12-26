@@ -381,8 +381,9 @@
     <string name="backup_restore_body">Saved on %1$s.\n\nThis replaces your notification, chat and appearance settings.\n\nPrivacy settings can only get stricter: the file can hide message text in notifications or make Lock again sooner, never the other way round. The app lock, your PIN and your Fluxer sign-in don\'t change.</string>
     <string name="ch_messages">Messages</string>
     <string name="err_captcha">The sign-in check couldn\'t be solved. Try again.</string>
+    <string name="err_https_only">FluxCtrl only connects over HTTPS. Type the address with https://.</string>
     <string name="err_network">Can\'t reach the server. Check your connection.</string>
-    <string name="err_no_answer">The server didn\'t answer, so it isn\'t known whether this was carried out. Check first before you do it again.</string>
+    <string name="err_no_answer">Not known if it was done: no answer. Check before you repeat it.</string>
     <string name="err_slow_down">Too many requests. Try again in a moment.</string>
     <string name="err_too_big">That file is too big for this server.</string>
     <string name="err_unexpected">The server sent something FluxCtrl doesn\'t understand.</string>

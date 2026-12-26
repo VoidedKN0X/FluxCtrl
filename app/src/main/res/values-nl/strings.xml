@@ -348,8 +348,9 @@
     <string name="backup_restore_body">Opgeslagen op %1$s.\n\nDit vervangt je instellingen voor meldingen, chat en weergave.\n\nPrivacy-instellingen kunnen alleen strenger worden: het bestand kan berichttekst in meldingen verbergen of Opnieuw vergrendelen eerder maken, nooit andersom. De app-vergrendeling, je pincode en je Fluxer-aanmelding veranderen niet.</string>
     <string name="ch_messages">Berichten</string>
     <string name="err_captcha">De aanmeldcontrole kon niet worden opgelost. Probeer het opnieuw.</string>
+    <string name="err_https_only">FluxCtrl maakt alleen verbinding via HTTPS. Typ het adres met https://.</string>
     <string name="err_network">Kan de server niet bereiken. Controleer je verbinding.</string>
-    <string name="err_no_answer">De server antwoordde niet, dus het is niet zeker of dit is uitgevoerd. Kijk het eerst na voor je het opnieuw doet.</string>
+    <string name="err_no_answer">Niet zeker of het gebeurd is: geen antwoord. Kijk dat eerst na.</string>
     <string name="err_slow_down">Te veel verzoeken. Probeer het zo opnieuw.</string>
     <string name="err_too_big">Dat bestand is te groot voor deze server.</string>
     <string name="err_unexpected">De server stuurde iets wat FluxCtrl niet begrijpt.</string>

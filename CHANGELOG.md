@@ -4,6 +4,14 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.6 (2026-12-26)
+
+### Fixed
+- **A message after a short pause no longer fails.** When your Fluxer server, or a proxy before it, had just ended an unused connection, a message or another change could fail although you were online. Changes now get their own connection, and still go out only once.
+- "Delete everything and reset" (Forgot PIN?) now also deletes FluxCtrl's settings, with a damaged settings file that was put aside before. They stayed on the phone.
+- An address typed with http:// is answered with "FluxCtrl only connects over HTTPS" instead of "Can't reach the server".
+- "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+
 ## v0.1.5 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Fluxer server. A build like the released one, updated from 0.1.4 with the app lock on: the PIN and the sign-in were kept, and a wrong PIN was refused. When the server took a message and the connection ended before its answer, 0.1.4 sent it twice, and this version once. A message that never reached the server stayed in the chat with a note, also after leaving the chat and opening it again; closing the app removed it. On its own: the lock turned on, off and on again, and after signing out the sign-in page kept the own server's address, also after three restarts. A test build with a made-up confirmation instead of the phone's screen lock: with a damaged lock file the PIN still worked; with damaged settings FluxCtrl said so, and Try again brought them back once the file was good; Start over asked first, put the damaged file aside and kept the sign-in; "Forgot PIN?" signed out and removed the lock. Not tried on a phone: full storage, a web page in place of the server's answer, a sign-in that can't be opened, a lock file damaged in both places, several addresses for one server, calls, notifications, and the fingerprint.

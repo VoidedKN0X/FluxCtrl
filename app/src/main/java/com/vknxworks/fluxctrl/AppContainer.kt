@@ -181,8 +181,8 @@ class AppContainer(val context: Context) {
             session.value?.stop()
             session.value = null
         }
-        // The account is gone; it can be done again for the lock alone.
-        if (runCatching { vault.disable() }.isFailure) {
+        // The settings go too, also a damaged file that was set aside. The account is gone; the rest can be done again.
+        if (runCatching { settings.safe.wipe(); vault.disable() }.isFailure) {
             toast(context.getString(R.string.lock_off_failed))
             return@withContext
         }

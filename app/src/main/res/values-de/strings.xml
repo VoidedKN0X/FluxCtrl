@@ -352,8 +352,9 @@
     <string name="backup_restore_body">Gespeichert am %1$s.\n\nDas ersetzt deine Einstellungen für Benachrichtigungen, Chat und Darstellung.\n\nDatenschutzeinstellungen können nur strenger werden: Die Datei kann Nachrichtentext in Benachrichtigungen ausblenden oder die erneute Sperre früher machen, nie umgekehrt. Die App-Sperre, deine PIN und deine Fluxer-Anmeldung ändern sich nicht.</string>
     <string name="ch_messages">Nachrichten</string>
     <string name="err_captcha">Die Anmeldeprüfung konnte nicht gelöst werden. Versuch es noch einmal.</string>
+    <string name="err_https_only">FluxCtrl verbindet sich nur über HTTPS. Gib die Adresse mit https:// ein.</string>
     <string name="err_network">Server nicht erreichbar. Prüfe deine Verbindung.</string>
-    <string name="err_no_answer">Der Server hat nicht geantwortet, daher ist nicht sicher, ob das ausgeführt wurde. Sieh erst nach, bevor du es noch einmal machst.</string>
+    <string name="err_no_answer">Unklar, ob es ausgeführt wurde: keine Antwort. Erst nachsehen.</string>
     <string name="err_slow_down">Zu viele Anfragen. Versuche es gleich noch einmal.</string>
     <string name="err_too_big">Diese Datei ist zu groß für diesen Server.</string>
     <string name="err_unexpected">Der Server hat etwas geschickt, das FluxCtrl nicht versteht.</string>

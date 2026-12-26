@@ -42,6 +42,8 @@ sealed class ApiError(msg: String) : Exception(msg) {
 
     /** A change went out and no answer came: it isn't known whether the server carried it out. */
     class NoAnswer : Network("no answer")
+    /** A typed http:// address: this app only goes over HTTPS. */
+    class HttpsOnly : ApiError("https only")
     class Decode(why: String) : ApiError("the server sent something unexpected ($why)")
 }
 
@@ -104,7 +106,7 @@ class Rest(
             captcha?.let { b.header("X-Captcha-Token", it) }
             val (status, json, retryHeader) = withContext(Dispatchers.IO) {
                 try {
-                    client.newCall(b.build()).execute().use { resp ->
+                    (if (once != null) client.forChanges() else client).newCall(b.build()).execute().use { resp ->
                         val bytes = resp.body?.bytes() ?: ByteArray(0)
                         val json: JsonElement = if (bytes.isEmpty()) JsonNull else runCatching { PlainJson.parseToJsonElement(String(bytes)) }.getOrDefault(JsonNull)
                         // A page from something in between (a proxy's sign-in) isn't the server's answer, also with "200 OK".
@@ -191,6 +193,9 @@ class Rest(
                         if (!r.isSuccessful) throw ApiError.Http(r.code, "NOT_FLUXER", "")
                         runCatching { PlainJson.parseToJsonElement(r.body?.string() ?: "") }.getOrNull() ?: throw ApiError.Http(404, "NOT_FLUXER", "")
                     }
+                } catch (e: java.net.UnknownServiceException) {
+                    // Android refuses plain HTTP for this app, before anything is sent.
+                    throw if (origin.startsWith("http://")) ApiError.HttpsOnly() else ApiError.Network(short(e))
                 } catch (e: IOException) {
                     throw ApiError.Network(short(e))
                 } catch (e: IllegalArgumentException) {

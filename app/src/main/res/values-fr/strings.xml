@@ -352,8 +352,9 @@
     <string name="backup_restore_body">Enregistré le %1$s.\n\nCela remplace vos réglages de notifications, de discussion et d\'apparence.\n\nLes réglages de confidentialité ne peuvent que devenir plus stricts : le fichier peut masquer le texte des messages dans les notifications ou rendre le verrouillage plus rapide, jamais l\'inverse. Le verrouillage de l\'app, votre code PIN et votre connexion à Fluxer ne changent pas.</string>
     <string name="ch_messages">Messages</string>
     <string name="err_captcha">La vérification de connexion n\'a pas pu être résolue. Réessayez.</string>
+    <string name="err_https_only">FluxCtrl ne se connecte qu\'en HTTPS. Saisissez l\'adresse avec https://.</string>
     <string name="err_network">Impossible de joindre le serveur. Vérifiez votre connexion.</string>
-    <string name="err_no_answer">Le serveur n\'a pas répondu, on ne sait donc pas si cela a été fait. Vérifiez avant de recommencer.</string>
+    <string name="err_no_answer">On ignore si c\'est fait : pas de réponse. Vérifiez d\'abord.</string>
     <string name="err_slow_down">Trop de requêtes. Réessayez dans un instant.</string>
     <string name="err_too_big">Ce fichier est trop volumineux pour ce serveur.</string>
     <string name="err_unexpected">Le serveur a envoyé quelque chose que FluxCtrl ne comprend pas.</string>

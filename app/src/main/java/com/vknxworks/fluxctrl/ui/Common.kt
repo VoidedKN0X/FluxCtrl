@@ -110,6 +110,7 @@ fun Context.humanize(e: Throwable): String = when (e) {
     is ApiError.CaptchaNeeded -> getString(R.string.err_captcha)
     is ApiError.RateLimited -> getString(R.string.err_slow_down)
     is ApiError.NoAnswer -> getString(R.string.err_no_answer)
+    is ApiError.HttpsOnly -> getString(R.string.err_https_only)
     is ApiError.Network -> getString(R.string.err_network)
     is ApiError.Decode -> getString(R.string.err_unexpected)
     is ApiError.Http -> when {

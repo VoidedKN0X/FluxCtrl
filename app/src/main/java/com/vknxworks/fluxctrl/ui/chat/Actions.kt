@@ -114,13 +114,22 @@ fun rememberSaveFile(s: Session?): (String, String) -> Unit {
     val ctx = LocalContext.current
     var pending by remember { mutableStateOf<String?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
-        val url = pending ?: return@rememberLauncherForActivityResult
+        val url = pending
         pending = null
-        if (uri == null || s == null) return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
         val app = ctx.applicationContext
         ctx.container.appScope.launch {
+            // Android may have ended the app behind its file page: then nobody knows any more what was to be saved.
+            if (url == null || s == null) {
+                withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
+                withContext(Dispatchers.Main) { app.toast(R.string.backup_save_failed) }
+                return@launch
+            }
             val ok = runCatching {
-                val f = ctx.container.images.download(url, uri.lastPathSegment ?: "file")
+                val f = runCatching { ctx.container.images.download(url, uri.lastPathSegment ?: "file") }.getOrElse {
+                    withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
+                    throw it
+                }
                 withContext(Dispatchers.IO) { app.contentResolver.openOutputStream(uri, "wt")?.use { out -> f.inputStream().use { it.copyTo(out) } } ?: error("no stream") }
             }
             withContext(Dispatchers.Main) { if (ok.isSuccess) app.toast(R.string.saved) else app.toast(app.humanize(ok.exceptionOrNull()!!)) }

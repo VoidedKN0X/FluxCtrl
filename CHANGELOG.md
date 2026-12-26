@@ -21,6 +21,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
 - A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
+- A file from a message that can't be fetched leaves no empty file behind in the place you chose, and neither do settings that can't be read. When Android ended FluxCtrl while you chose the place, it now says that nothing was saved.
 
 ## v0.1.5 (2026-12-25)
 

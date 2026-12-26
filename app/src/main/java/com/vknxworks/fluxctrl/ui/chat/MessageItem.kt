@@ -171,15 +171,19 @@ fun MessageItem(s: Session, m: Message, guild: Long?, grouped: Boolean, highligh
     fun profile() {
         if (m.webhookId == null) nav.navigate(ProfileRoute(m.author.id, guild ?: 0))
     }
+    // Also for the name and the picture: their touch area reaches over the first line of the message.
+    fun menu() {
+        hooks?.onLongPress?.invoke(m)
+    }
     Row(
         Modifier.fillMaxWidth().background(bg)
-            .combinedClickable(onClick = {}, onLongClick = { hooks?.onLongPress?.invoke(m) })
+            .combinedClickable(onClick = {}, onLongClick = ::menu)
             .padding(start = 14.dp, end = 14.dp, top = if (grouped) 1.dp else 8.dp, bottom = 1.dp)
             .alpha(if (m.id == 0L) 0.55f else 1f),
     ) {
         if (!prefs.compact) {
             if (grouped) Spacer(Modifier.width(40.dp))
-            else Box(Modifier.clip(CircleShape).clickable { profile() }) { UserAvatar(m.author, 40.dp) }
+            else Box(Modifier.clip(CircleShape).combinedClickable(onLongClick = ::menu) { profile() }) { UserAvatar(m.author, 40.dp) }
             Spacer(Modifier.width(10.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -194,7 +198,7 @@ fun MessageItem(s: Session, m: Message, guild: Long?, grouped: Boolean, highligh
                     Text(
                         name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = if (colour != 0L) roleColor(colour) else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false).clickable { profile() },
+                        modifier = Modifier.weight(1f, fill = false).combinedClickable(onLongClick = ::menu) { profile() },
                     )
                     if (m.author.bot || m.webhookId != null) {
                         Spacer(Modifier.width(6.dp))

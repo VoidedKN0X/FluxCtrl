@@ -6,11 +6,17 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.6 (2026-12-26)
 
+### Changed
+- **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
+
 ### Fixed
 - **A message after a short pause no longer fails.** When your Fluxer server, or a proxy before it, had just ended an unused connection, a message or another change could fail although you were online. Changes now get their own connection, and still go out only once.
 - "Delete everything and reset" (Forgot PIN?) now also deletes FluxCtrl's settings, with a damaged settings file that was put aside before. They stayed on the phone.
 - An address typed with http:// is answered with "FluxCtrl only connects over HTTPS" instead of "Can't reach the server".
 - "Not known if it was done" now comes first in the message after a change without an answer, so that it isn't cut off.
+- Turning the lock off is refused when the app locks at that same moment.
+- Back and Cancel no longer leave a PIN page while your PIN is being checked or saved. The page says "Saving…" meanwhile.
+- The PIN keys no longer move when a longer message comes or goes.
 
 ## v0.1.5 (2026-12-25)
 

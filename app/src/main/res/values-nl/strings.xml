@@ -343,7 +343,7 @@
     <string name="years_ago_other">%1$d jaar geleden</string>
     <string name="settings_subtitle">Weergave, chats, meldingen, privacy en beveiliging, back-ups</string>
     <string name="lock_prompt_subtitle">Je chats en community\'s</string>
-    <string name="lock_forgot_body">De pincode kan niet worden hersteld. FluxCtrl zet de app-vergrendeling uit en meldt je af op deze telefoon; meld je daarna opnieuw aan.</string>
+    <string name="lock_forgot_body">De pincode kan niet worden hersteld. FluxCtrl zet de app-vergrendeling uit en meldt je af op deze telefoon. Ook je instellingen hier worden gewist, met het adres van je eigen server. Meld je daarna opnieuw aan.</string>
     <string name="backup_footer">Nooit in het bestand: je aanmelding, de pushsleutels, de app-pincode of je berichten.</string>
     <string name="backup_save_sub">De weergave, chats, meldingen, de timing van de app-vergrendeling en je server</string>
     <string name="backup_restore_body">Opgeslagen op %1$s.\n\nDit vervangt je instellingen voor meldingen, chat en weergave.\n\nPrivacy-instellingen kunnen alleen strenger worden: het bestand kan berichttekst in meldingen verbergen of Opnieuw vergrendelen eerder maken, nooit andersom. De app-vergrendeling, je pincode en je Fluxer-aanmelding veranderen niet.</string>

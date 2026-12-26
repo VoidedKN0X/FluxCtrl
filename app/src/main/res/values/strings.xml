@@ -376,7 +376,7 @@
     <string name="years_ago_other">%1$d years ago</string>
     <string name="settings_subtitle">Appearance, chats, notifications, privacy and security, backups</string>
     <string name="lock_prompt_subtitle">Your chats and communities</string>
-    <string name="lock_forgot_body">The PIN can\'t be recovered. FluxCtrl turns the app lock off and signs you out on this phone; sign in again afterwards.</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered. FluxCtrl turns the app lock off and signs you out on this phone. Your settings here are deleted too, also your own server\'s address. Sign in again afterwards.</string>
     <string name="backup_footer">Never in the file: your sign-in, the push keys, the app PIN or your messages.</string>
     <string name="backup_save_sub">The look, chats, notifications, the app lock\'s timing and your server</string>
     <string name="backup_restore_body">Saved on %1$s.\n\nThis replaces your notification, chat and appearance settings.\n\nPrivacy settings can only get stricter: the file can hide message text in notifications or make Lock again sooner, never the other way round. The app lock, your PIN and your Fluxer sign-in don\'t change.</string>

@@ -347,7 +347,7 @@
     <string name="years_ago_other">il y a %1$d ans</string>
     <string name="settings_subtitle">Apparence, discussions, notifications, confidentialité et sécurité, sauvegardes</string>
     <string name="lock_prompt_subtitle">Vos discussions et communautés</string>
-    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. FluxCtrl désactive le verrouillage et vous déconnecte sur ce téléphone ; reconnectez-vous ensuite.</string>
+    <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. FluxCtrl désactive le verrouillage et vous déconnecte sur ce téléphone. Vos réglages ici sont supprimés aussi, avec l\'adresse de votre propre serveur. Reconnectez-vous ensuite.</string>
     <string name="backup_footer">Jamais dans le fichier : votre connexion, les clés push, le code PIN ou vos messages.</string>
     <string name="backup_save_sub">L\'apparence, les discussions, les notifications, le délai du verrouillage et votre serveur</string>
     <string name="backup_restore_body">Enregistré le %1$s.\n\nCela remplace vos réglages de notifications, de discussion et d\'apparence.\n\nLes réglages de confidentialité ne peuvent que devenir plus stricts : le fichier peut masquer le texte des messages dans les notifications ou rendre le verrouillage plus rapide, jamais l\'inverse. Le verrouillage de l\'app, votre code PIN et votre connexion à Fluxer ne changent pas.</string>

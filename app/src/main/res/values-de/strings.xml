@@ -347,7 +347,7 @@
     <string name="years_ago_other">vor %1$d Jahren</string>
     <string name="settings_subtitle">Darstellung, Chats, Benachrichtigungen, Datenschutz und Sicherheit, Sicherungen</string>
     <string name="lock_prompt_subtitle">Deine Chats und Communitys</string>
-    <string name="lock_forgot_body">Die PIN lässt sich nicht wiederherstellen. FluxCtrl schaltet die App-Sperre aus und meldet dich auf diesem Telefon ab; melde dich danach erneut an.</string>
+    <string name="lock_forgot_body">Die PIN lässt sich nicht wiederherstellen. FluxCtrl schaltet die App-Sperre aus und meldet dich auf diesem Telefon ab. Auch deine Einstellungen hier werden gelöscht, samt der Adresse deines eigenen Servers. Melde dich danach erneut an.</string>
     <string name="backup_footer">Nie in der Datei: deine Anmeldung, die Push-Schlüssel, die App-PIN oder deine Nachrichten.</string>
     <string name="backup_save_sub">Darstellung, Chats, Benachrichtigungen, die Zeit der App-Sperre und dein Server</string>
     <string name="backup_restore_body">Gespeichert am %1$s.\n\nDas ersetzt deine Einstellungen für Benachrichtigungen, Chat und Darstellung.\n\nDatenschutzeinstellungen können nur strenger werden: Die Datei kann Nachrichtentext in Benachrichtigungen ausblenden oder die erneute Sperre früher machen, nie umgekehrt. Die App-Sperre, deine PIN und deine Fluxer-Anmeldung ändern sich nicht.</string>

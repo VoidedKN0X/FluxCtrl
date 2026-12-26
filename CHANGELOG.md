@@ -10,6 +10,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - **Turning on fingerprint unlock asks for your PIN first.** That way nobody can add their own finger while the app happens to be open. If it is on already, nothing changes.
 
 ### Fixed
+- **A proxy, a VPN or a hotel's Wi-Fi that answers "401" no longer signs you out.** FluxCtrl took that for the server's answer and deleted the sign-in from the phone. Now only the server's own refusal does that.
 - **A message after a short pause no longer fails.** When your Fluxer server, or a proxy before it, had just ended an unused connection, a message or another change could fail although you were online. Changes now get their own connection, and still go out only once.
 - "Delete everything and reset" (Forgot PIN?) now also deletes FluxCtrl's settings, with a damaged settings file that was put aside before. They stayed on the phone, also your own server's address. The question before it now says so.
 - An address typed with http:// is answered with "FluxCtrl only connects over HTTPS" instead of "Can't reach the server".

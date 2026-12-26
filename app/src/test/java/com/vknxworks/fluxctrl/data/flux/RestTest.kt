@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Before
@@ -77,11 +78,14 @@ class RestTest {
         }
         server.createContext("/api/v1/users/@me/mentions") { x ->
             remember(x)
-            reply(x, 401, """{"code":"UNAUTHORIZED","message":"Unauthorized"}""")
+            reply(x, 401, between ?: """{"code":"UNAUTHORIZED","message":"Unauthorized"}""")
         }
         server.start()
         rest = Rest(Instance(origin = base, api = "$base/api", media = "$base/media"), "token.for-tests-only", OkHttpClient())
     }
+
+    /** What answers 401 instead of the server. */
+    @Volatile private var between: String? = null
 
     @After
     fun stop() = server.stop(0)
@@ -160,5 +164,21 @@ class RestTest {
         } catch (e: ApiError.Unauthorized) {
         }
         assertTrue(told)
+    }
+
+    /** A proxy's or a hotel's own 401 says nothing about the sign-in, so it stays. */
+    @Test
+    fun aRefusalOfSomethingInBetweenKeepsTheSignIn() = runBlocking {
+        var told = false
+        rest.onUnauthorized = { told = true }
+        for (body in listOf("<html>Sign in to the network</html>", "", """{"message":"Unauthorized"}""")) {
+            between = body
+            try {
+                rest.mentions()
+                fail()
+            } catch (e: ApiError.Decode) {
+            }
+        }
+        assertFalse(told)
     }
 }

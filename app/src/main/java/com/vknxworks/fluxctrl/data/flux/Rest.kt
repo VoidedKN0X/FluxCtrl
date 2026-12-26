@@ -134,6 +134,8 @@ class Rest(
                 continue
             }
             if (status == 401 && token.isNotEmpty()) {
+                // Only the server's own no ends the sign-in: a proxy, a VPN or a hotel's Wi-Fi in between can answer 401 too.
+                if (code.isEmpty()) throw ApiError.Decode("a 401 that isn't the server's")
                 onUnauthorized?.invoke()
                 throw ApiError.Unauthorized()
             }

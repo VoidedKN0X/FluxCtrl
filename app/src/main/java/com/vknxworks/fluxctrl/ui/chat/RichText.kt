@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.Placeholder
@@ -118,6 +119,7 @@ private fun Blocks(blocks: List<Block>, s: Session, guild: Long?, style: TextSty
 private fun InlineText(inl: List<Inline>, s: Session, guild: Long?, style: TextStyle, color: Color, maxLines: Int, big: Boolean) {
     val nav = LocalNavigator.current
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val prefs = ctx.container.settings.settings.collectAsState().value
     val revealed = remember(inl) { mutableStateListOf<Int>() }
     val accent = CtrlColors.AccentText
@@ -163,7 +165,7 @@ private fun InlineText(inl: List<Inline>, s: Session, guild: Long?, style: TextS
                 is Inline.Role -> {
                     val r = st.role(guild, x.id)
                     val c = r?.colour()?.takeIf { it != 0L }?.let { com.vknxworks.fluxctrl.ui.roleColor(it) } ?: accent
-                    withStyle(SpanStyle(color = c, background = c.copy(alpha = 0.18f), fontWeight = FontWeight.SemiBold)) { append("@${r?.name ?: ctx.getString(com.vknxworks.fluxctrl.R.string.unknown_role)}") }
+                    withStyle(SpanStyle(color = c, background = c.copy(alpha = 0.18f), fontWeight = FontWeight.SemiBold)) { append("@${r?.name ?: texts.getString(com.vknxworks.fluxctrl.R.string.unknown_role)}") }
                 }
                 is Inline.Channel -> withLink(click("c${x.id}") { nav.navigate(ChatRoute(x.id)) }) {
                     withStyle(SpanStyle(color = accent, background = mentionBg, fontWeight = FontWeight.SemiBold)) { append("#${st.channelName(x.id)}") }

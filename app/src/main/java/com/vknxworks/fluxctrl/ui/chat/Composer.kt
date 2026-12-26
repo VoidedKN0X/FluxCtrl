@@ -70,6 +70,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -170,6 +171,7 @@ private data class SugEmoji(val emoji: Emoji, override val title: String, val ch
 @Composable
 fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val c = ctx.container
     val prefs by c.settings.settings.collectAsState()
     val st = s.store
@@ -189,9 +191,9 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                             if (cur.moveToFirst()) (cur.getString(0) ?: "file") to (if (cur.isNull(1)) -1L else cur.getLong(1)) else null
                         } ?: ("file" to -1L)
                         // Bigger than the server takes: said now, not after the upload (as on Linux).
-                        if (size > s.ep.maxAttachmentSize) error(ctx.getString(R.string.file_too_big_for_server, name, fileSize(s.ep.maxAttachmentSize)))
+                        if (size > s.ep.maxAttachmentSize) error(texts.getString(R.string.file_too_big_for_server, name, fileSize(s.ep.maxAttachmentSize)))
                         val bytes = ctx.contentResolver.openInputStream(u)?.use { it.readBytes() } ?: error("no data")
-                        if (bytes.size > s.ep.maxAttachmentSize) error(ctx.getString(R.string.file_too_big_for_server, name, fileSize(s.ep.maxAttachmentSize)))
+                        if (bytes.size > s.ep.maxAttachmentSize) error(texts.getString(R.string.file_too_big_for_server, name, fileSize(s.ep.maxAttachmentSize)))
                         Upload(name, bytes, ctx.contentResolver.getType(u) ?: "application/octet-stream")
                     }
                 }
@@ -211,7 +213,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
         val files = state.files.toList()
         if (text.isBlank() && files.isEmpty()) return
         if (text.length > s.ep.maxMessageLength) {
-            ctx.toast(ctx.getString(R.string.message_too_long, s.ep.maxMessageLength))
+            ctx.toast(texts.getString(R.string.message_too_long, s.ep.maxMessageLength))
             return
         }
         // Slow mode (moderators are exempt).
@@ -219,7 +221,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
         val exempt = st.can(channel, Perms.MANAGE_MESSAGES)
         val now = Snowflake.nowMs()
         if (slow > 0 && !exempt && now < state.cooldownUntil) {
-            ctx.toast(ctx.getString(R.string.slow_mode_wait, ((state.cooldownUntil - now) / 1000 + 1).toInt()))
+            ctx.toast(texts.getString(R.string.slow_mode_wait, ((state.cooldownUntil - now) / 1000 + 1).toInt()))
             return
         }
         val reply = state.reply?.let { ReplyTo(it.id, it.channelId, guild, state.mention && it.author.id != s.me()) }
@@ -283,10 +285,10 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                 if (guild != null) {
                     val canAll = st.can(channel, Perms.MENTION_EVERYONE)
                     st.guilds[guild]?.roles?.filter { it.id != guild && (it.mentionable || canAll) && it.name.lowercase().startsWith(ql) }?.take(4)?.forEach { r ->
-                        add(SugIcon("role", r.name, ctx.getString(R.string.role), "@${r.name} ", "@${r.name}" to "<@&${r.id}>"))
+                        add(SugIcon("role", r.name, texts.getString(R.string.role), "@${r.name} ", "@${r.name}" to "<@&${r.id}>"))
                     }
                     if (canAll) for (w in listOf("everyone", "here")) if (w.startsWith(ql)) {
-                        add(SugIcon("at", "@$w", ctx.getString(if (w == "everyone") R.string.notify_everyone else R.string.notify_here), "@$w ", null))
+                        add(SugIcon("at", "@$w", texts.getString(if (w == "everyone") R.string.notify_everyone else R.string.notify_here), "@$w ", null))
                     }
                 }
             }

@@ -63,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -136,6 +137,7 @@ fun rememberSaveFile(s: Session?): (String, String) -> Unit {
 @Composable
 fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (String, String) -> Unit, onPickReaction: () -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val nav = LocalNavigator.current
     val st = s.store
     val channel = m.channelId
@@ -197,7 +199,7 @@ fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (Str
             s.scope.launch { runCatching { s.rest.setPinned(channel, m.id, !m.pinned) }.onSuccess { ctx.toast(if (m.pinned) R.string.unpinned else R.string.pinned) }.onFailure { err(it) } }
         })
         val threadOk = guild != null && m.thread == null && (ch?.kind == ChannelType.TEXT || ch?.kind == ChannelType.ANNOUNCEMENT) && p and Perms.CREATE_PUBLIC_THREADS != 0L && m.isRegular()
-        if (threadOk) SheetAction(stringResource(R.string.start_thread), Icons.Outlined.AccountTree, onClick = { threadName = com.vknxworks.fluxctrl.data.flux.Markdown.plain(com.vknxworks.fluxctrl.data.flux.Markdown.parse(m.content), st.names(guild)).take(40).ifBlank { ctx.getString(R.string.new_thread) } })
+        if (threadOk) SheetAction(stringResource(R.string.start_thread), Icons.Outlined.AccountTree, onClick = { threadName = com.vknxworks.fluxctrl.data.flux.Markdown.plain(com.vknxworks.fluxctrl.data.flux.Markdown.parse(m.content), st.names(guild)).take(40).ifBlank { texts.getString(R.string.new_thread) } })
         if (m.author.id != me) SheetAction(stringResource(R.string.mark_unread), Icons.Outlined.MarkChatUnread, onClick = {
             onDismiss()
             // The message before this one becomes the last one read (and the chat closes, as on Linux).
@@ -281,6 +283,7 @@ fun emojiFromForm(f: String): Emoji {
 @Composable
 fun EmojiPickerSheet(s: Session, channel: Long, withStickers: Boolean, onDismiss: () -> Unit, onPicked: (Picked) -> Unit) {
     val ctx: Context = LocalContext.current
+    val texts = LocalResources.current
     val recent = remember { ctx.container.settings.settings.value.recentEmoji.map { emojiFromForm(it) } }
     val onPick: (Picked) -> Unit = { p ->
         if (p is Picked.E) ctx.container.appScope.launch { ctx.container.settings.usedEmoji(p.emoji.messageForm()) }
@@ -292,11 +295,11 @@ fun EmojiPickerSheet(s: Session, channel: Long, withStickers: Boolean, onDismiss
     val servers = remember { st.allEmoji() }
     val stickers = remember { if (withStickers) guild?.let { st.guilds[it]?.stickers }?.filter { it.formatType != 3 } ?: emptyList() else emptyList() }
     val cats = buildList {
-        if (recent.isNotEmpty()) add("recent" to ctx.getString(R.string.recent))
-        if (servers.isNotEmpty()) add("custom" to ctx.getString(R.string.tab_communities))
-        if (stickers.isNotEmpty()) add("stickers" to ctx.getString(R.string.stickers))
+        if (recent.isNotEmpty()) add("recent" to texts.getString(R.string.recent))
+        if (servers.isNotEmpty()) add("custom" to texts.getString(R.string.tab_communities))
+        if (stickers.isNotEmpty()) add("stickers" to texts.getString(R.string.stickers))
         listOf(R.string.cat_smileys, R.string.cat_people, R.string.cat_nature, R.string.cat_food, R.string.cat_travel, R.string.cat_activities, R.string.cat_objects, R.string.cat_symbols, R.string.cat_flags)
-            .forEachIndexed { i, id -> add("u$i" to ctx.getString(id)) }
+            .forEachIndexed { i, id -> add("u$i" to texts.getString(id)) }
     }
     var cat by remember { mutableStateOf(cats.first().first) }
     var q by remember { mutableStateOf("") }

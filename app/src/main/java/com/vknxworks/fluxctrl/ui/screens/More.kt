@@ -54,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -117,6 +118,7 @@ fun ProfileScreen(user: Long, guild: Long?) {
     val s = session() ?: return
     s.tick()
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val nav = LocalNavigator.current
     val st = s.store
     var profile by remember { mutableStateOf<Profile?>(null) }
@@ -152,11 +154,11 @@ fun ProfileScreen(user: Long, guild: Long?) {
                     }
                     p.activity()?.let { a ->
                         val what = when (a.kind) {
-                            0 -> ctx.getString(R.string.playing, a.name)
-                            1 -> ctx.getString(R.string.streaming, a.name)
-                            2 -> ctx.getString(R.string.listening, a.name)
-                            3 -> ctx.getString(R.string.watching, a.name)
-                            5 -> ctx.getString(R.string.competing, a.name)
+                            0 -> texts.getString(R.string.playing, a.name)
+                            1 -> texts.getString(R.string.streaming, a.name)
+                            2 -> texts.getString(R.string.listening, a.name)
+                            3 -> texts.getString(R.string.watching, a.name)
+                            5 -> texts.getString(R.string.competing, a.name)
                             else -> a.name
                         }
                         Text(listOfNotNull(what, a.details, a.state).joinToString("\n"), style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted)

@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -449,6 +450,7 @@ private fun DayLine(text: String, new: Boolean) {
 private fun InfoSheet(s: Session, channel: Long, onDismiss: () -> Unit) {
     val nav = LocalNavigator.current
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val st = s.store
     val ch = st.channels[channel] ?: return
     var adding by remember { mutableStateOf(false) }
@@ -503,8 +505,8 @@ private fun InfoSheet(s: Session, channel: Long, onDismiss: () -> Unit) {
         SheetAction(stringResource(R.string.notification_settings), Icons.Outlined.NotificationsNone, onClick = { go(NotifyChannelRoute(channel)) })
         if (ch.kind == ChannelType.GROUP_DM || ch.kind == ChannelType.DM) SheetAction(stringResource(if (ch.kind == ChannelType.GROUP_DM) R.string.leave_group else R.string.close_dm), Icons.Outlined.Logout, CtrlColors.Error, onClick = { leaving = true })
         val notes = buildList {
-            if (ch.kind == ChannelType.GROUP_DM) add(ctx.getString(R.string.members_list, ch.recipientIds.joinToString(", ") { st.displayName(null, it) }))
-            if (st.calls.containsKey(channel) || st.voiceMembers(channel).isNotEmpty()) add(ctx.getString(R.string.call_going_on_names, st.voiceMembers(channel).joinToString(", ") { st.displayName(ch.guildId, it.userId) }))
+            if (ch.kind == ChannelType.GROUP_DM) add(texts.getString(R.string.members_list, ch.recipientIds.joinToString(", ") { st.displayName(null, it) }))
+            if (st.calls.containsKey(channel) || st.voiceMembers(channel).isNotEmpty()) add(texts.getString(R.string.call_going_on_names, st.voiceMembers(channel).joinToString(", ") { st.displayName(ch.guildId, it.userId) }))
         }
         for (n in notes) Text(n, style = MaterialTheme.typography.bodyMedium, color = CtrlColors.Muted, modifier = Modifier.padding(16.dp))
     }

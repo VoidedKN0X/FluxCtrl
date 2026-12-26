@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -223,6 +224,7 @@ internal fun serverField(typed: String?, last: String): String = typed ?: last.r
 @Composable
 fun WelcomeScreen() {
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val c = ctx.container
     val nav = LocalNavigator.current
     val shut by c.account.unreadable.collectAsStateWithLifecycle()
@@ -242,7 +244,7 @@ fun WelcomeScreen() {
                 SignInFlow.instance = Rest.discover(c.http, server)
                 nav.navigate(SignInRoute)
             } catch (e: ApiError.Http) {
-                error = ctx.getString(R.string.not_fluxer)
+                error = texts.getString(R.string.not_fluxer)
             } catch (e: Exception) {
                 error = ctx.humanize(e)
             }
@@ -275,6 +277,7 @@ fun WelcomeScreen() {
 fun SignInScreen() {
     com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val nav = LocalNavigator.current
     val inst = SignInFlow.instance
     if (inst == null) {
@@ -291,7 +294,7 @@ fun SignInScreen() {
     fun submit() {
         if (busy) return
         if (login.isBlank() || pass.isEmpty()) {
-            error = ctx.getString(R.string.fill_both)
+            error = texts.getString(R.string.fill_both)
             return
         }
         busy = true
@@ -371,6 +374,7 @@ fun MfaScreen() {
 fun IpAuthScreen() {
     com.vknxworks.fluxctrl.ui.lock.SecretScreen()
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val c = ctx.container
     val nav = LocalNavigator.current
     val inst = SignInFlow.instance ?: run {
@@ -378,7 +382,7 @@ fun IpAuthScreen() {
         return
     }
     val scope = rememberCoroutineScope()
-    var status by remember { mutableStateOf(ctx.getString(R.string.waiting_approval)) }
+    var status by remember { mutableStateOf(texts.getString(R.string.waiting_approval)) }
     // Asked only while this page is on screen, and at once when you come back from reading the e-mail.
     val onScreen = rememberOnScreen()
     LaunchedEffect(Unit) {

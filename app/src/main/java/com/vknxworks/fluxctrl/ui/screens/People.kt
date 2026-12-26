@@ -38,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vknxworks.fluxctrl.R
@@ -74,6 +75,7 @@ fun FriendsScreen() {
     val s = session() ?: return
     s.tick()
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val nav = LocalNavigator.current
     val st = s.store
     var adding by remember { mutableStateOf(false) }
@@ -136,7 +138,7 @@ fun FriendsScreen() {
         if (name.isBlank()) return@NameDialog
         s.scope.launch {
             runCatching { s.rest.addFriend(name.trim()) }.onSuccess { ctx.toast(R.string.friend_request_sent) }.onFailure { e ->
-                ctx.toast(if (e is ApiError.Http && e.status == 404) ctx.getString(R.string.no_such_username) else ctx.humanize(e))
+                ctx.toast(if (e is ApiError.Http && e.status == 404) texts.getString(R.string.no_such_username) else ctx.humanize(e))
             }
         }
     }

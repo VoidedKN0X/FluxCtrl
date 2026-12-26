@@ -57,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -337,6 +338,7 @@ fun PinsScreen(channel: Long) {
 fun SearchScreen(channel: Long) {
     val s = session() ?: return
     val ctx = LocalContext.current
+    val texts = LocalResources.current
     val scope = rememberCoroutineScope()
     val guild = s.store.channels[channel]?.guildId
     var q by remember { mutableStateOf("") }
@@ -360,7 +362,7 @@ fun SearchScreen(channel: Long) {
         val ch = if (wide) null else channel
         scope.launch {
             runCatching { s.rest.search(guild, ch, everywhere, q.trim(), has.ifEmpty { null }, pageN) }.onSuccess { p ->
-                if (p.indexing) error = ctx.getString(R.string.still_indexing) else {
+                if (p.indexing) error = texts.getString(R.string.still_indexing) else {
                     results.addAll(p.messages.filter { m -> results.none { it.id == m.id } })
                     total = p.total
                     pageN++

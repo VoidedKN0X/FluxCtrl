@@ -20,6 +20,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - Holding the first line of a message opened its writer's profile instead of the menu with "Delete" and "Copy text".
 - After a wrong PIN, some of the keys you had pressed lost their background.
 - With the phone on its side, the PIN keys were below the edge of the screen. They now stand beside the dots.
+- A setting that can't be saved, for example because the phone's storage is full, says so. Before, the switch only jumped back.
 
 ## v0.1.5 (2026-12-25)
 

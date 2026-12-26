@@ -18,6 +18,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vknxworks.fluxctrl.ui.components.NotSavedNotice
 import com.vknxworks.fluxctrl.ui.components.SettingsNotice
 import com.vknxworks.fluxctrl.ui.lock.AppLock
 import com.vknxworks.fluxctrl.ui.lock.AppLockGate
@@ -165,6 +166,7 @@ class MainActivity : ComponentActivity() {
                 AppLockGate {
                     AppRoot()
                     SettingsNotice(c.settings.safe)
+                    NotSavedNotice(c.settings.notSaved)
                 }
             }
         }

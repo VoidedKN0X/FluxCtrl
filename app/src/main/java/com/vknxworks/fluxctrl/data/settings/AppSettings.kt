@@ -11,6 +11,9 @@ import com.vknxworks.fluxctrl.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -175,6 +178,11 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         if (!safe.unreadable.value) update(transform)
     }
 
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.fluxctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
     /** Saves a change. If the phone's storage fails, the change is dropped instead of closing the app, and this is false. */
     suspend fun update(transform: (AppSettings) -> AppSettings): Boolean {
         return try {
@@ -205,6 +213,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
             }
             true
         } catch (e: IOException) {
+            if (!safe.unreadable.value) _notSaved.tryEmit(Unit)
             // The settings stay as they were.
             false
         }

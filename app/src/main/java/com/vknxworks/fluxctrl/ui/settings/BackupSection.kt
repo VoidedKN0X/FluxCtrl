@@ -72,12 +72,14 @@ fun BackupGroup() {
                 withContext(Dispatchers.Main) { Toast.makeText(app, R.string.settings_unreadable, Toast.LENGTH_LONG).show() }
                 return@launch
             }
-            val text = SettingsBackups.export(SettingsBackups.from(own, PulseAccent.enabled, PulseAccent.reduceTransparency, c.account.instance()?.origin ?: own.lastServer, OffsetDateTime.now().toString()))
             val ok = runCatching {
+                val text = SettingsBackups.export(SettingsBackups.from(own, PulseAccent.enabled, PulseAccent.reduceTransparency, c.account.instance()?.origin ?: own.lastServer, OffsetDateTime.now().toString()))
                 withContext(Dispatchers.IO) {
-                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) } ?: error("no stream")
+                    com.vknxworks.fluxctrl.data.ChosenFile.write(app.contentResolver, uri) { it.write(text.toByteArray(Charsets.UTF_8)) }
                 }
             }.isSuccess
+            // Nothing got as far as the file: a new one is still empty then.
+            if (!ok) withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
             withContext(Dispatchers.Main) {
                 Toast.makeText(app, if (ok) R.string.backup_saved else R.string.backup_save_failed, Toast.LENGTH_LONG).show()
             }

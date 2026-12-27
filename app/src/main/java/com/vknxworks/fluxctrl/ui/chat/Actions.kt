@@ -58,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -103,6 +104,7 @@ import com.vknxworks.fluxctrl.ui.theme.CtrlColors
 import com.vknxworks.fluxctrl.ui.theme.PulseColors
 import com.vknxworks.fluxctrl.ui.toast
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -112,15 +114,17 @@ private val QUICK = listOf("👍", "❤️", "😂", "😮", "😢", "🎉")
 @Composable
 fun rememberSaveFile(s: Session?): (String, String) -> Unit {
     val ctx = LocalContext.current
-    var pending by remember { mutableStateOf<String?>(null) }
+    // Kept with the page: Android may end the app behind its file page.
+    var pending by rememberSaveable { mutableStateOf<String?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri: Uri? ->
         val url = pending
         pending = null
         if (uri == null) return@rememberLauncherForActivityResult
         val app = ctx.applicationContext
         ctx.container.appScope.launch {
-            // Android may have ended the app behind its file page: then nobody knows any more what was to be saved.
-            if (url == null || s == null) {
+            // What was to be saved isn't known any more, or nobody is signed in.
+            val signedIn = s != null || kotlinx.coroutines.withTimeoutOrNull(15_000) { ctx.container.session.first { it != null } } != null
+            if (url == null || !signedIn) {
                 withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
                 withContext(Dispatchers.Main) { app.toast(R.string.backup_save_failed) }
                 return@launch
@@ -130,7 +134,7 @@ fun rememberSaveFile(s: Session?): (String, String) -> Unit {
                     withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
                     throw it
                 }
-                withContext(Dispatchers.IO) { app.contentResolver.openOutputStream(uri, "wt")?.use { out -> f.inputStream().use { it.copyTo(out) } } ?: error("no stream") }
+                withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.write(app.contentResolver, uri) { out -> f.inputStream().use { it.copyTo(out) } } }
             }
             withContext(Dispatchers.Main) { if (ok.isSuccess) app.toast(R.string.saved) else app.toast(app.humanize(ok.exceptionOrNull()!!)) }
         }

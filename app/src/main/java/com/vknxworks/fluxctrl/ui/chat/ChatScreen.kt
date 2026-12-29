@@ -309,7 +309,7 @@ fun ChatScreen(channel: Long, around: Long) {
     }
     val atLatest = st.messages[channel]?.atLatest == true
     LaunchedEffect(atBottom, atLatest, tick) {
-        if (atBottom && atLatest && st.unread(channel)) s.ack(channel)
+        if (atBottom && atLatest && channel !in s.keptUnread && st.unread(channel)) s.ack(channel)
     }
     // New messages keep the list at the bottom while you're there.
     var lastNewest by remember { mutableStateOf(rows.firstOrNull()?.key) }

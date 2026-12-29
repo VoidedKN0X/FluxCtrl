@@ -251,8 +251,12 @@ class Session(
         }
     }
 
+    /** Channels marked unread by hand: the open chat doesn't mark them read again by itself; opening the chat anew does. */
+    val keptUnread: MutableSet<Long> = java.util.Collections.synchronizedSet(HashSet())
+
     /** Marks a channel read up to its last message. */
     fun ack(channel: Long) {
+        keptUnread.remove(channel)
         val last = store.markRead(channel)
         app.notifier.withdraw(channel)
         if (last == null) return

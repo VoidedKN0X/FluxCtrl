@@ -364,7 +364,7 @@ class Session(
         if (visible) {
             foreground()
             preloadPreviews()
-            viewing?.let { ack(it) }
+            viewing?.let { if (it in keptUnread) app.notifier.withdraw(it) else ack(it) }
             return
         }
         // Messages of channels off screen go from memory.

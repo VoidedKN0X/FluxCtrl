@@ -160,7 +160,7 @@ class Session(
         val onScreen = viewing == m.channelId && windowActive
         if (onScreen) {
             // You're looking at it: read straight away.
-            ack(m.channelId)
+            if (m.channelId !in keptUnread) ack(m.channelId)
             return
         }
         val kind = store.shouldNotify(m)

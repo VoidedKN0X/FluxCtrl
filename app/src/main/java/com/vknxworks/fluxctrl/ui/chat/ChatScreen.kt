@@ -53,6 +53,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -284,8 +285,10 @@ fun ChatScreen(channel: Long, around: Long) {
         scope.launch { list.scrollToItem(0) }
     }
 
+    var opened by rememberSaveable(channel, around) { mutableStateOf(false) }   // still true after the phone was turned
     LaunchedEffect(channel, around) {
-        s.keptUnread -= channel   // opened anew: from here on it is read as always
+        if (!opened) s.keptUnread -= channel   // opened anew: from here on it is read as always
+        opened = true
         load(around.takeIf { it != 0L })
     }
 

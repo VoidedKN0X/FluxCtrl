@@ -248,7 +248,7 @@ fun ChatScreen(channel: Long, around: Long) {
             scope.launch {
                 if (at != null) scrollTo(at) { rows } else {
                     list.scrollToItem(0)
-                    s.ack(channel)
+                    if (channel !in s.keptUnread) s.ack(channel)
                 }
             }
             return
@@ -262,7 +262,7 @@ fun ChatScreen(channel: Long, around: Long) {
                     st.addMessages(channel, got, latest, false, 50)
                     s.emit(com.vknxworks.fluxctrl.data.flux.Change.Messages(channel, com.vknxworks.fluxctrl.data.flux.MsgChange.Many))
                     loading = false
-                    if (latest) s.ack(channel)
+                    if (latest && channel !in s.keptUnread) s.ack(channel)
                     if (at != null) {
                         delay(100)
                         scrollTo(at) { rows }
@@ -284,7 +284,10 @@ fun ChatScreen(channel: Long, around: Long) {
         scope.launch { list.scrollToItem(0) }
     }
 
-    LaunchedEffect(channel, around) { load(around.takeIf { it != 0L }) }
+    LaunchedEffect(channel, around) {
+        s.keptUnread -= channel   // opened anew: from here on it is read as always
+        load(around.takeIf { it != 0L })
+    }
 
     // Reconnected after a long break (the messages were dropped): fetch what was missed.
     LaunchedEffect(tick) {
@@ -309,7 +312,9 @@ fun ChatScreen(channel: Long, around: Long) {
     }
     val atLatest = st.messages[channel]?.atLatest == true
     LaunchedEffect(atBottom, atLatest, tick) {
-        if (atBottom && atLatest && channel !in s.keptUnread && st.unread(channel)) s.ack(channel)
+        // Read by something else, such as a message of your own: "Mark unread" is over.
+        if (!st.unread(channel)) s.keptUnread -= channel
+        else if (atBottom && atLatest && channel !in s.keptUnread) s.ack(channel)
     }
     // New messages keep the list at the bottom while you're there.
     var lastNewest by remember { mutableStateOf(rows.firstOrNull()?.key) }

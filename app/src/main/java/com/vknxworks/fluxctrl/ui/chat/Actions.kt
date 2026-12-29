@@ -103,6 +103,7 @@ import com.vknxworks.fluxctrl.ui.nav.ProfileRoute
 import com.vknxworks.fluxctrl.ui.theme.CtrlColors
 import com.vknxworks.fluxctrl.ui.theme.PulseColors
 import com.vknxworks.fluxctrl.ui.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -226,6 +227,7 @@ fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (Str
             s.emit(Change.Unread(channel))
             s.scope.launch {
                 runCatching { s.rest.markUnread(channel, before) }.onFailure {
+                    if (it is CancellationException) throw it   // signed out, or another account, while it was on its way
                     // Not taken: as it was, unless the channel was read on meanwhile.
                     if (st.readStates[channel]?.lastMessageId == before) {
                         st.readStates[channel]?.lastMessageId = was

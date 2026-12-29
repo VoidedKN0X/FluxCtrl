@@ -99,6 +99,7 @@ import com.vknxworks.fluxctrl.ui.lock.AppLock
 import com.vknxworks.fluxctrl.ui.theme.CtrlColors
 import com.vknxworks.fluxctrl.ui.theme.PulseColors
 import com.vknxworks.fluxctrl.ui.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -256,6 +257,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
         if (editing != null) {
             s.scope.launch {
                 runCatching { s.rest.edit(channel, editing, text) }.onFailure {
+                    if (it is CancellationException) throw it   // signed out, or another account, while it was on its way
                     val back = state.takeBack(editing, typed, tokens)
                     ctx.toast(if (back) ctx.humanize(it) else texts.getString(R.string.change_comes_back))
                 }.onSuccess { state.nextChange() }

@@ -24,6 +24,7 @@ import com.vknxworks.fluxctrl.data.flux.idOf
 import com.vknxworks.fluxctrl.data.flux.jsonOf
 import com.vknxworks.fluxctrl.data.flux.logout
 import com.vknxworks.fluxctrl.data.flux.typing
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -325,6 +326,7 @@ class Session(
         show(status, status)
         scope.launch {
             runCatching { rest.userSettings(jsonOf("status" to status)) }.onFailure {
+                if (it is CancellationException) throw it   // signed out, or another account, while it was on its way
                 // Not taken: the one from before again, unless it was changed once more meanwhile.
                 if (store.settings.status == status) show(was, wasSet)
                 failed(it)
@@ -345,6 +347,7 @@ class Session(
         val json = show(custom)
         scope.launch {
             runCatching { rest.userSettings(jsonOf("custom_status" to json)) }.onFailure {
+                if (it is CancellationException) throw it   // signed out, or another account, while it was on its way
                 if (store.settings.customStatus == custom) show(was)
                 failed(it)
             }

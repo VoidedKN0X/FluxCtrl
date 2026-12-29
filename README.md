@@ -44,6 +44,7 @@ FluxCtrl is an independent client written from Fluxer's public API documentation
 - Long-press the icon for **Chats**, **Communities** and **Inbox**
 - **English, Dutch, French and German**, following your phone's language
 - **Ctrl look**, shared by every Ctrl app: dark and light, following your phone's dark theme setting, one accent colour per app (FluxCtrl's is green, or your wallpaper's), your phone's own fonts; landscape, tablet and foldable layouts
+- **Short vibrations** when you switch tabs, flip a switch or type your PIN; a firmer one when you hold a row in a list and after a wrong PIN. They are Android's own touch feedback, which has its setting in Android
 
 ## Requirements
 
@@ -182,8 +183,6 @@ Or open the folder in Android Studio and press **Run** with your phone connected
 ## Support the project
 
 FluxCtrl is free and open source. If it's useful to you, you can support development on [GitHub Sponsors](https://github.com/sponsors/VoidedKN0X). In the app, tap your picture: **About** at the bottom of the You page has **Support FluxCtrl** and **Report a bug**, which opens the [issue tracker](https://github.com/VoidedKN0X/FluxCtrl/issues). Please report bugs and ideas with the [bug report and feature request forms](https://github.com/VoidedKN0X/FluxCtrl/issues/new/choose). Starring the repo helps too.
-
-Found a security problem? Please don't open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## The Ctrl series
 

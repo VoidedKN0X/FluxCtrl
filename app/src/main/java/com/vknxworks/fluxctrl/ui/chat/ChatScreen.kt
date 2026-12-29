@@ -134,7 +134,11 @@ private sealed interface Row_ {
  */
 @Composable
 fun ChatScreen(channel: Long, around: Long) {
-    val s = session() ?: return
+    val signedIn = session()
+    // Before everything that can leave this page unfinished: when Android ended the app behind its file page, the
+    // answer also comes when the channel can't be loaded, and an empty file mustn't stay.
+    val saveFile = rememberSaveFile(signedIn)
+    val s = signedIn ?: return
     val ctx = LocalContext.current
     val nav = LocalNavigator.current
     val st = s.store
@@ -186,7 +190,6 @@ fun ChatScreen(channel: Long, around: Long) {
     var reactTo by remember { mutableStateOf<Message?>(null) }
     var who by remember { mutableStateOf<Pair<Message, Emoji>?>(null) }
     var info by remember { mutableStateOf(false) }
-    val saveFile = rememberSaveFile(s)
     var typingTick by remember { mutableIntStateOf(0) }
 
     // The channel on screen: subscriptions, acks, notifications.

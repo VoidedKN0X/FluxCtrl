@@ -396,7 +396,8 @@ fun ChatScreen(channel: Long, around: Long) {
                             }
                         }
                         val cm = st.messages[channel]
-                        if (cm != null && !cm.moreBefore && !loading) item(key = "start") {
+                        // Not before the messages are drawn: alone for a moment, the list would stay with it, at the top of the chat.
+                        if (cm != null && !cm.moreBefore && !loading && (rows.isNotEmpty() || cm.list.isEmpty())) item(key = "start") {
                             MessageView(com.vknxworks.fluxctrl.ui.channelIcon(ch), stringResource(R.string.start_of, st.channelName(channel)), modifier = Modifier.heightIn(max = 320.dp))
                         } else if (loadingOlder) item(key = "older") { LoadingView() }
                     }

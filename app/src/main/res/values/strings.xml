@@ -201,6 +201,7 @@
     <string name="unknown_role">unknown role</string>
     <string name="replying_to">Replying to %1$s</string>
     <string name="editing_message">Editing message</string>
+    <string name="change_comes_back">Change not saved. It comes back once this is sent.</string>
     <string name="mark_spoiler">Mark as spoiler</string>
     <string name="remove">Remove</string>
     <string name="attach_files">Attach files</string>

@@ -3,12 +3,15 @@ package com.vknxworks.fluxctrl.data
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.system.ErrnoException
+import android.system.OsConstants
 import android.util.LruCache
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import com.vknxworks.fluxctrl.data.flux.ApiError
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -102,11 +105,17 @@ class Images(context: Context, private val http: () -> OkHttpClient, private val
         val f = File(files, hash(url).take(16) + "-" + safe)
         if (!f.exists()) {
             val req = request(url).build()
-            http().newCall(req).execute().use { r ->
-                if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
-                val tmp = File(files, f.name + ".tmp")
-                r.body?.byteStream()?.use { input -> tmp.outputStream().use { input.copyTo(it) } } ?: throw IOException("empty")
-                tmp.renameTo(f)
+            try {
+                http().newCall(req).execute().use { r ->
+                    if (!r.isSuccessful) throw ApiError.Http(r.code, "", "")
+                    val tmp = File(files, f.name + ".tmp")
+                    r.body?.byteStream()?.use { input -> tmp.outputStream().use { input.copyTo(it) } } ?: throw IOException("empty")
+                    tmp.renameTo(f)
+                }
+            } catch (e: IOException) {
+                // The phone's storage is full: not the connection.
+                if ((e.cause as? ErrnoException)?.errno == OsConstants.ENOSPC) throw e
+                throw ApiError.Network(e.javaClass.simpleName)
             }
         }
         f

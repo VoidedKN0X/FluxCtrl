@@ -136,7 +136,7 @@ fun rememberSaveFile(s: Session?): (String, String) -> Unit {
                 }
                 withContext(Dispatchers.IO) { com.vknxworks.fluxctrl.data.ChosenFile.write(app.contentResolver, uri) { out -> f.inputStream().use { it.copyTo(out) } } }
             }
-            withContext(Dispatchers.Main) { if (ok.isSuccess) app.toast(R.string.saved) else app.toast(app.humanize(ok.exceptionOrNull()!!)) }
+            withContext(Dispatchers.Main) { if (ok.isSuccess) app.toast(R.string.saved) else app.toast(ok.exceptionOrNull().let { if (it is ApiError) app.humanize(it) else app.getString(R.string.backup_save_failed) }) }
         }
     }
     return { url, name ->
@@ -219,10 +219,21 @@ fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (Str
             val list = st.messages[channel]?.list
             val i = list?.indexOfFirst { it.id == m.id } ?: -1
             val before = if (i > 0) list!![i - 1].id else m.id - 1
-            st.readStates.getOrPut(channel) { ReadState(id = channel) }.lastMessageId = before
+            val read = st.readStates.getOrPut(channel) { ReadState(id = channel) }
+            val was = read.lastMessageId
+            read.lastMessageId = before
             s.viewChannel(null)
             s.emit(Change.Unread(channel))
-            s.scope.launch { runCatching { s.rest.markUnread(channel, before) } }
+            s.scope.launch {
+                runCatching { s.rest.markUnread(channel, before) }.onFailure {
+                    // Not taken: as it was, unless the channel was read on meanwhile.
+                    if (st.readStates[channel]?.lastMessageId == before) {
+                        st.readStates[channel]?.lastMessageId = was
+                        s.emit(Change.Unread(channel))
+                    }
+                    ctx.toast(ctx.humanize(it))
+                }
+            }
             nav.back()
         })
         SheetAction(stringResource(R.string.save_message), Icons.Outlined.BookmarkAdd, onClick = {
@@ -238,21 +249,22 @@ fun MessageActions(s: Session, m: Message, state: ComposerState?, saveFile: (Str
 
 /** A message that didn't go: retry or delete. */
 @Composable
-fun PendingMenu(s: Session, m: Message, state: ComposerState, onSend: () -> Unit, onDismiss: () -> Unit) {
+fun PendingMenu(s: Session, m: Message, onSent: () -> Unit, onDismiss: () -> Unit) {
     val nonce = m.nonceStr() ?: return
-    val unsure = remember(nonce) { s.failed[nonce] is ApiError.NoAnswer }
+    val unsure = remember(nonce) { s.store.unsent[nonce]?.error is ApiError.NoAnswer }
     MenuSheet(stringResource(if (unsure) R.string.maybe_sent_title else R.string.not_sent_title), onDismiss) {
         SheetAction(stringResource(R.string.try_again), Icons.Outlined.Refresh, onClick = {
             onDismiss()
-            s.store.removePending(m.channelId, nonce)
-            s.failed.remove(nonce)
-            state.insert(m.content)
-            onSend()
+            // As it was, with its reply and files; what is being written now stays where it is.
+            s.store.unsent[nonce]?.let { out ->
+                s.store.removePending(m.channelId, nonce)
+                s.post(m.channelId, out.copy(error = null))
+                onSent()
+            }
         })
         SheetAction(stringResource(R.string.delete), Icons.Outlined.Delete, CtrlColors.Error, onClick = {
             onDismiss()
             s.store.removePending(m.channelId, nonce)
-            s.failed.remove(nonce)
             s.emit(Change.Messages(m.channelId, com.vknxworks.fluxctrl.data.flux.MsgChange.Many))
         })
     }

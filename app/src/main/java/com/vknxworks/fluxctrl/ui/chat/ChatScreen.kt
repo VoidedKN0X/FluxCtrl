@@ -275,11 +275,20 @@ fun ChatScreen(channel: Long, around: Long) {
         }
     }
 
+    /** Sending from an older window: back to the present first. */
+    fun toPresent() {
+        if (st.messages[channel]?.atLatest != true) {
+            newAfter = null
+            load(null)
+        }
+        scope.launch { list.scrollToItem(0) }
+    }
+
     LaunchedEffect(channel, around) { load(around.takeIf { it != 0L }) }
 
     // Reconnected after a long break (the messages were dropped): fetch what was missed.
     LaunchedEffect(tick) {
-        if (!loading && error == null && st.ready && !st.messages.containsKey(channel)) load(null)
+        if (!loading && error == null && st.ready && st.messages[channel]?.loaded != true) load(null)
     }
 
     // Older messages as you scroll up; read when you're at the newest.
@@ -373,7 +382,7 @@ fun ChatScreen(channel: Long, around: Long) {
                     LazyColumn(Modifier.fillMaxSize(), state = list, reverseLayout = true, contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 8.dp)) {
                         items(rows, key = { it.key }, contentType = { it::class }) { r ->
                             when (r) {
-                                is Row_.Msg -> MessageItem(s, r.m, guild, r.grouped, highlight == r.m.id, r.m.nonceStr()?.takeIf { r.m.id == 0L }?.let { s.failed[it] })
+                                is Row_.Msg -> MessageItem(s, r.m, guild, r.grouped, highlight == r.m.id, r.m.nonceStr()?.takeIf { r.m.id == 0L }?.let { st.unsent[it]?.error })
                                 is Row_.Day -> DayLine(r.label, false)
                                 Row_.New -> DayLine(stringResource(R.string.new_line), true)
                             }
@@ -410,20 +419,13 @@ fun ChatScreen(channel: Long, around: Long) {
             )
         }
         Box(Modifier.navigationBarsPadding()) {
-            if (hasComposer(ch.kind)) Composer(s, state) {
-                // Sending from an older window: back to the present first.
-                if (!atLatest) {
-                    newAfter = null
-                    load(null)
-                }
-                scope.launch { list.scrollToItem(0) }
-            }
+            if (hasComposer(ch.kind)) Composer(s, state) { toPresent() }
         }
     }
 
     actions?.let { m -> MessageActions(s, m, state, saveFile, onPickReaction = { reactTo = m }) { actions = null } }
     pending?.let { m ->
-        if (m.nonceStr()?.let { s.failed.containsKey(it) } == true) PendingMenu(s, m, state, onSend = { state.resend++ }, onDismiss = { pending = null }) else pending = null
+        if (m.nonceStr()?.let { st.unsent.containsKey(it) } == true) PendingMenu(s, m, onSent = { toPresent() }, onDismiss = { pending = null }) else pending = null
     }
     reactTo?.let { m ->
         EmojiPickerSheet(s, channel, withStickers = false, onDismiss = { reactTo = null }) { p ->

@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.data.flux
 
+import androidx.compose.runtime.mutableStateMapOf
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -86,7 +87,10 @@ class ChannelMessages(
     var moreBefore: Boolean = false,
     /** The newest messages are here (not a window around an older one). */
     var atLatest: Boolean = false,
-)
+) {
+    /** Something from the server is here, not only messages of ours that didn't go. */
+    val loaded: Boolean get() = atLatest || list.any { it.id != 0L }
+}
 
 sealed interface ListItem {
     data class Group(val id: String, val count: Int) : ListItem
@@ -139,6 +143,9 @@ class Store {
     var settings = UserSettings.Settings()
     val relationships = HashMap<Long, Relationship>()
     val messages = HashMap<Long, ChannelMessages>()
+
+    /** Messages of ours that didn't go, by nonce, until they are sent again, deleted or did arrive. In memory only. */
+    val unsent = mutableStateMapOf<String, Unsent>()
     val typing = HashMap<Long, MutableList<Pair<Long, Long>>>()
     val voice = HashMap<Long, MutableList<VoiceState>>()
     var memberList: MemberListState? = null
@@ -163,7 +170,7 @@ class Store {
     fun clear() {
         me = User(); sessionId = ""; guilds.clear(); guildOrder.clear(); channels.clear(); private.clear(); users.clear()
         members.clear(); presences.clear(); readStates.clear(); guildSettings.clear(); settings = UserSettings.Settings()
-        relationships.clear(); messages.clear(); typing.clear(); voice.clear(); memberList = null; calls.clear()
+        relationships.clear(); messages.clear(); typing.clear(); voice.clear(); memberList = null; calls.clear(); unsent.clear()
         status = "online"; askedMembers.clear(); ready = false; notes.clear(); pinnedDms = emptyList(); previews.clear()
     }
 
@@ -236,8 +243,17 @@ class Store {
     }
 
     fun ready(d: JsonElement) {
+        // What isn't on the server yet is known only here: a new connection doesn't lose it.
+        val before = me.id
+        trimMessages(emptyList())
+        val waiting = HashMap(messages)
+        val kept = unsent.toMap()
         clear()
         me = decode<User>(d["user"]) ?: User()
+        if (me.id == before) {
+            messages.putAll(waiting)
+            unsent.putAll(kept)
+        }
         users[me.id] = me
         sessionId = d["session_id"].str() ?: ""
         for (u in d["users"].arr()) decode<User>(u)?.let { users[it.id] = it }
@@ -380,7 +396,7 @@ class Store {
                 val id = d.idOf("id") ?: return emptyList()
                 val gid = d.idOf("guild_id")
                 channels.remove(id)
-                messages.remove(id)
+                forget(id)
                 private.remove(id)
                 gid?.let { guilds[it] }?.channels?.remove(id)
                 return listOf(Change.ChannelC(id), Change.GuildC(gid ?: 0), Change.Private)
@@ -431,7 +447,7 @@ class Store {
                     guilds.remove(id)?.let { g ->
                         for (c in g.channels) {
                             channels.remove(c)
-                            messages.remove(c)
+                            forget(c)
                         }
                         guildOrder.remove(id)
                     }
@@ -677,9 +693,9 @@ class Store {
         val id = m.id
         var known = false
         messages[c]?.let { cm ->
+            // Our own message comes back with the nonce: it replaces the one being sent.
+            if (m.nonceStr()?.let { removePending(c, it) } == true && !cm.atLatest) changes += Change.Messages(c, MsgChange.Many)
             if (cm.atLatest) {
-                // Our own message comes back with the nonce: it replaces the one being sent.
-                m.nonceStr()?.let { n -> cm.list.removeAll { x -> x.id == 0L && x.nonceStr() == n } }
                 if (cm.list.none { it.id == id }) {
                     cm.list.add(m)
                     cm.list.sortBy { if (it.id == 0L) Long.MAX_VALUE else it.id }
@@ -810,32 +826,58 @@ class Store {
 
     /**
      * Those of [pending] that aren't among [fetched] yet; the others did arrive. The history doesn't always carry the nonce:
-     * then it is a message of ours with the same text, made after we sent it (the clocks may differ a minute).
+     * then it is a message of ours with the same text, made after we sent it (the clocks may differ a minute). Not one that is
+     * known not to have been sent: the same text there was written anew.
      */
     private fun stillWaiting(pending: List<Message>, fetched: List<Message>): List<Message> {
         val mine = fetched.filter { it.author.id == me.id }.sortedBy { it.id }.toMutableList()
         return pending.filter { p ->
             val sentAt = Snowflake.timeMs(p.nonceStr()?.toLongOrNull() ?: return@filter true)
             val it = mine.firstOrNull { it.nonceStr() == p.nonceStr() }
-                ?: mine.firstOrNull { it.nonceStr() == null && it.content.trim() == p.content.trim() && it.timeMs() >= sentAt - 60_000 }
-            it == null || !mine.remove(it)
+                ?: mine.takeIf { p.content.isNotBlank() && mayHaveArrived(p) }?.firstOrNull { it.nonceStr() == null && it.content.trim() == p.content.trim() && it.timeMs() >= sentAt - 60_000 }
+            val waits = it == null || !mine.remove(it)
+            if (!waits) unsent.remove(p.nonceStr())
+            waits
         }
     }
+
+    private fun mayHaveArrived(p: Message): Boolean = unsent[p.nonceStr()]?.error.let { it == null || it is ApiError.NoAnswer }
 
     /** A message being sent, shown before the server confirms it (its ID is 0 until then). */
     fun addPending(m: Message) {
         messages.getOrPut(m.channelId) { ChannelMessages() }.list.add(m)
     }
 
-    fun removePending(channel: Long, nonce: String) {
-        messages[channel]?.list?.removeAll { it.id == 0L && it.nonceStr() == nonce }
+    /** Takes it away (it arrived, is deleted, or is sent again); false when it wasn't there. */
+    fun removePending(channel: Long, nonce: String): Boolean {
+        unsent.remove(nonce)
+        return messages[channel]?.list?.removeAll { it.id == 0L && it.nonceStr() == nonce } == true
+    }
+
+    /** The message [addPending] shows didn't go: kept whole. False when it isn't there any more (it did arrive). */
+    fun keepUnsent(channel: Long, nonce: String, m: Unsent): Boolean {
+        val there = messages[channel]?.list?.any { it.id == 0L && it.nonceStr() == nonce } == true
+        if (there) unsent[nonce] = m
+        return there
+    }
+
+    /** The channel is gone, and with it what couldn't be sent there. */
+    private fun forget(channel: Long) {
+        messages.remove(channel)?.list?.forEach { if (it.id == 0L) unsent.remove(it.nonceStr()) }
     }
 
     fun message(channel: Long, id: Long): Message? = messages[channel]?.list?.firstOrNull { it.id == id }
 
-    /** Forgets the messages of channels not on screen (going to the background). */
+    /** Forgets the messages of channels not on screen (going to the background), but not ours that aren't on the server yet. */
     fun trimMessages(keep: Collection<Long>) {
-        messages.keys.retainAll(keep.toSet())
+        val all = messages.entries.iterator()
+        while (all.hasNext()) {
+            val (channel, cm) = all.next()
+            if (channel in keep) continue
+            cm.list.removeAll { it.id != 0L }
+            cm.atLatest = false
+            if (cm.list.isEmpty()) all.remove()
+        }
     }
 
     // ------------------------------------------------------------------ names and looks

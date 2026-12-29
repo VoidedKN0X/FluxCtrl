@@ -52,9 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -89,6 +87,7 @@ import com.vknxworks.fluxctrl.data.flux.Message
 import com.vknxworks.fluxctrl.data.flux.Perms
 import com.vknxworks.fluxctrl.data.flux.ReplyTo
 import com.vknxworks.fluxctrl.data.flux.Snowflake
+import com.vknxworks.fluxctrl.data.flux.Unsent
 import com.vknxworks.fluxctrl.data.flux.Upload
 import com.vknxworks.fluxctrl.data.flux.edit
 import com.vknxworks.fluxctrl.data.flux.send
@@ -103,7 +102,6 @@ import com.vknxworks.fluxctrl.ui.toast
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonPrimitive
 
 /** What's being written in one channel (kept while its chat is open). */
 class ComposerState(val channel: Long) {
@@ -117,9 +115,6 @@ class ComposerState(val channel: Long) {
     val tokens = mutableListOf<Pair<String, String>>()
     var cooldownUntil = 0L
     var picker by mutableStateOf(false)
-
-    /** Bumped to send what's in the field ("Try again" on a message that didn't go). */
-    var resend by mutableIntStateOf(0)
 
     fun replyTo(m: Message) {
         reply = m
@@ -141,10 +136,33 @@ class ComposerState(val channel: Long) {
         text = TextFieldValue(nt, TextRange(start + t.length))
     }
 
+    private class Failed(val id: Long, val typed: TextFieldValue, val shown: List<Pair<String, String>>)
+
+    /** Changes that couldn't be saved while something else was being written: they come back once that is sent or left. */
+    private val later = ArrayDeque<Failed>()
+
+    /** A changed message that couldn't be saved: back into the field. False: later, something else is being written by now. */
+    fun takeBack(id: Long, typed: TextFieldValue, shown: List<Pair<String, String>>): Boolean {
+        later.removeAll { it.id == id }
+        later += Failed(id, typed, shown)
+        return nextChange()
+    }
+
+    /** The field is free: the next change that couldn't be saved. */
+    fun nextChange(): Boolean {
+        if (text.text.isNotEmpty() || files.isNotEmpty() || reply != null || editing != null) return false
+        val c = later.removeFirstOrNull() ?: return false
+        editing = c.id
+        text = c.typed
+        tokens += c.shown
+        return true
+    }
+
     fun cancel() {
         if (editing != null) text = TextFieldValue("")
         reply = null
         editing = null
+        nextChange()
     }
 }
 
@@ -226,6 +244,8 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
         }
         val reply = state.reply?.let { ReplyTo(it.id, it.channelId, guild, state.mention && it.author.id != s.me()) }
         val editing = state.editing
+        val typed = state.text
+        val tokens = state.tokens.toList()
         state.text = TextFieldValue("")
         state.files.clear()
         state.tokens.clear()
@@ -234,22 +254,18 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
         if (slow > 0) state.cooldownUntil = now + slow * 1000L
         s.typingDone(channel)
         if (editing != null) {
-            s.scope.launch { runCatching { s.rest.edit(channel, editing, text) }.onFailure { ctx.toast(ctx.humanize(it)) } }
+            s.scope.launch {
+                runCatching { s.rest.edit(channel, editing, text) }.onFailure {
+                    val back = state.takeBack(editing, typed, tokens)
+                    ctx.toast(if (back) ctx.humanize(it) else texts.getString(R.string.change_comes_back))
+                }.onSuccess { state.nextChange() }
+            }
             return
         }
-        // Shown at once, greyed out until the server confirms it.
-        val nonce = Snowflake.nonce()
-        st.addPending(Message(channelId = channel, guildId = guild, author = st.me, content = text, nonce = JsonPrimitive(nonce), kind = if (reply != null) 19 else 0))
-        s.emit(com.vknxworks.fluxctrl.data.flux.Change.Messages(channel, com.vknxworks.fluxctrl.data.flux.MsgChange.New(0)))
+        s.post(channel, Unsent(text, reply, files))
         onSent()
-        s.scope.launch {
-            runCatching { s.rest.send(channel, text, reply, files, emptyList(), false, nonce) }
-                .onSuccess { m -> m?.let { s.applyLocal("MESSAGE_CREATE", it.toJson()) } }
-                .onFailure { s.failed[nonce] = it; s.emit(com.vknxworks.fluxctrl.data.flux.Change.Messages(channel, com.vknxworks.fluxctrl.data.flux.MsgChange.Many)) }
-        }
+        state.nextChange()
     }
-
-    LaunchedEffect(state.resend) { if (state.resend > 0) send() }
 
     fun sendSticker(id: Long) {
         val reply = state.reply?.let { ReplyTo(it.id, it.channelId, guild, state.mention) }

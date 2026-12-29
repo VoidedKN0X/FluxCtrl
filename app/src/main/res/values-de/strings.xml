@@ -172,6 +172,7 @@
     <string name="unknown_role">unbekannte Rolle</string>
     <string name="replying_to">Antwort an %1$s</string>
     <string name="editing_message">Nachricht bearbeiten</string>
+    <string name="change_comes_back">Änderung nicht gespeichert. Sie kommt zurück, sobald das gesendet ist.</string>
     <string name="mark_spoiler">Als Spoiler markieren</string>
     <string name="remove">Entfernen</string>
     <string name="attach_files">Dateien anhängen</string>

@@ -168,6 +168,7 @@
     <string name="unknown_role">onbekende rol</string>
     <string name="replying_to">Antwoord aan %1$s</string>
     <string name="editing_message">Bericht bewerken</string>
+    <string name="change_comes_back">Wijziging niet bewaard. Ze komt terug zodra dit verzonden is.</string>
     <string name="mark_spoiler">Als spoiler markeren</string>
     <string name="remove">Verwijderen</string>
     <string name="attach_files">Bestanden toevoegen</string>

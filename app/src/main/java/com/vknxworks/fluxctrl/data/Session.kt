@@ -3,13 +3,15 @@ package com.vknxworks.fluxctrl.data
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import com.vknxworks.fluxctrl.data.flux.ConnState
 import com.vknxworks.fluxctrl.data.flux.Change
 import com.vknxworks.fluxctrl.data.flux.Gateway
 import com.vknxworks.fluxctrl.data.flux.GatewayEvent
 import com.vknxworks.fluxctrl.data.flux.Message
+import com.vknxworks.fluxctrl.data.flux.MsgChange
 import com.vknxworks.fluxctrl.data.flux.Notify
+import com.vknxworks.fluxctrl.data.flux.Unsent
+import com.vknxworks.fluxctrl.data.flux.send
 import com.vknxworks.fluxctrl.data.flux.UserSettings
 import com.vknxworks.fluxctrl.data.flux.preload
 import com.vknxworks.fluxctrl.data.flux.userSettings
@@ -35,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
 
 /**
  * The signed-in session: the HTTP API and the Gateway, the state they build (applied on the main thread, so screens
@@ -61,9 +64,6 @@ class Session(
     /** Every change, for screens that follow one channel precisely. */
     val changes = MutableSharedFlow<Change>(extraBufferCapacity = 512)
     val conn = MutableStateFlow<ConnState>(ConnState.Connecting)
-
-    /** Messages that didn't go (by nonce): why, shown under them until retried or deleted. */
-    val failed = mutableStateMapOf<String, Throwable>()
 
     private var gateway: Gateway? = null
     var viewing: Long? = null
@@ -313,22 +313,42 @@ class Session(
         send(8, Gateway.requestMembers(guild, query, Snowflake.nonce()))
     }
 
-    /** Sets your status (online, idle, dnd, invisible): for this session and in your settings. */
-    fun setStatus(status: String) {
-        store.status = status
-        store.settings = store.settings.copy(status = status)
-        send(3, Gateway.presence(status, store.settings.customStatus?.takeIf { it.active() }?.toJson()))
-        scope.launch { runCatching { rest.userSettings(jsonOf("status" to status)) }.onFailure { app.toast(app.context.getString(com.vknxworks.fluxctrl.R.string.err_network)) } }
-        emit(Change.Settings)
+    /** Sets your status (online, idle, dnd, invisible): for this session and in your settings. Refused: the one from before is back, and [failed] gets why. */
+    fun setStatus(status: String, failed: (Throwable) -> Unit) {
+        val (was, wasSet) = store.status to store.settings.status
+        fun show(now: String, set: String?) {
+            store.status = now
+            store.settings = store.settings.copy(status = set)
+            send(3, Gateway.presence(now, store.settings.customStatus?.takeIf { it.active() }?.toJson()))
+            emit(Change.Settings)
+        }
+        show(status, status)
+        scope.launch {
+            runCatching { rest.userSettings(jsonOf("status" to status)) }.onFailure {
+                // Not taken: the one from before again, unless it was changed once more meanwhile.
+                if (store.settings.status == status) show(was, wasSet)
+                failed(it)
+            }
+        }
     }
 
-    /** Sets (or with null clears) your custom status. */
-    fun setCustomStatus(custom: UserSettings.CustomStatus?) {
-        store.settings = store.settings.copy(customStatus = custom)
-        val json: JsonElement = custom?.toJson() ?: JsonNull
-        send(3, Gateway.presence(store.status, json))
-        scope.launch { runCatching { rest.userSettings(jsonOf("custom_status" to json)) } }
-        emit(Change.Settings)
+    /** Sets (or with null clears) your custom status. Refused: the one from before is back, and [failed] gets why. */
+    fun setCustomStatus(custom: UserSettings.CustomStatus?, failed: (Throwable) -> Unit) {
+        val was = store.settings.customStatus
+        fun show(now: UserSettings.CustomStatus?): JsonElement {
+            store.settings = store.settings.copy(customStatus = now)
+            val json: JsonElement = now?.toJson() ?: JsonNull
+            send(3, Gateway.presence(store.status, json))
+            emit(Change.Settings)
+            return json
+        }
+        val json = show(custom)
+        scope.launch {
+            runCatching { rest.userSettings(jsonOf("custom_status" to json)) }.onFailure {
+                if (store.settings.customStatus == custom) show(was)
+                failed(it)
+            }
+        }
     }
 
     /** FluxCtrl was shown or hidden. */
@@ -353,5 +373,17 @@ class Session(
     fun applyLocal(name: String, data: JsonElement) {
         for (c in store.apply(name, data)) changes.tryEmit(c)
         bump()
+    }
+
+    /** Sends a message. It shows at once, greyed out until the server confirms it; one that didn't go is kept whole. */
+    fun post(channel: Long, out: Unsent) {
+        val nonce = Snowflake.nonce()
+        store.addPending(Message(channelId = channel, guildId = store.channels[channel]?.guildId, author = store.me, content = out.text, nonce = JsonPrimitive(nonce), kind = if (out.reply != null) 19 else 0))
+        emit(Change.Messages(channel, MsgChange.New(0)))
+        scope.launch {
+            runCatching { rest.send(channel, out.text, out.reply, out.files, emptyList(), out.silent, nonce) }
+                .onSuccess { m -> m?.let { applyLocal("MESSAGE_CREATE", it.toJson()) } }
+                .onFailure { if (store.keepUnsent(channel, nonce, out.copy(error = it))) emit(Change.Messages(channel, MsgChange.Many)) }
+        }
     }
 }

@@ -37,6 +37,9 @@ data class ThreadPage(val threads: List<Channel>, val firstMessages: List<Messag
 
 data class Pin(val message: Message, val pinnedAt: String?)
 
+/** A message of ours, whole: sent, and when it didn't go ([error]: why) sent again exactly as it was. */
+data class Unsent(val text: String, val reply: ReplyTo? = null, val files: List<Upload> = emptyList(), val silent: Boolean = false, val error: Throwable? = null)
+
 suspend fun Rest.me(): User = parseOrThrow(get("/users/@me"))
 
 suspend fun Rest.messages(channel: Long, at: Around, limit: Int): List<Message> {

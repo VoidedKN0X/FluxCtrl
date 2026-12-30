@@ -6,12 +6,12 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.8 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with test copies that can't use the internet and a made-up server on a computer, and without a crash of FluxCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: updated from 0.1.7 with the app lock on, where the PIN and the sign-in were kept; a message sent; the app lock turned off and on again, each with a restart; a chat at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator,** with copies that measure every page: German and French at the largest text upright, German on its side at the largest and at the normal text, with the menus, lists and questions open. Scrolling up in a chat while a new message comes in was tried there with 0.1.7 and 0.1.8, with a server that answers slowly. **Not tried:** a real Fluxer account, calls, and a real finger.
 
 ### Fixed
-- **Scrolling up in a chat keeps loading older messages when a new one comes in meanwhile.** Before, the new message called that load off, an error could show, and scrolling up loaded nothing more until the chat was opened again.
+- **Scrolling up in a chat keeps loading older messages when a new one comes in meanwhile.** Before, the new message called that load off: what the server sent was thrown away, and nothing older appeared, also when you scrolled on.
 - Switching between active and archived threads while they load no longer shows an error.
-- **"Custom status" shows every choice for when it clears.** 1 hour, 4 hours and today had no room on the line and couldn't be seen or tapped. The search page's chips for pictures, files and links wrap to the next line in the same way.
+- **"Custom status" shows every choice for when it clears.** The last ones, such as "4 hours" and "Today", were squeezed into narrow strips at the edge, and with large text they had no room at all. The search page's chips for pictures, files and links wrap to the next line in the same way.
 - **With large text or the phone on its side, menus at the bottom of the screen scroll to their last row,** such as a voice channel's and "Custom status".
 - With large text, names of chats, channels and people, and settings, get more lines instead of ending in dots.
 

@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.chat
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -364,8 +365,8 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(sg.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            sg.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(sg.title, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+                            sg.subtitle?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -377,7 +378,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                 val mine = reply?.author?.id == s.me()
                 Text(
                     if (reply != null) stringResource(R.string.replying_to, st.displayName(guild, reply.author.id)) else stringResource(R.string.editing_message),
-                    style = MaterialTheme.typography.labelLarge, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelLarge, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                 )
                 if (reply != null && !mine) {
                     Text(
@@ -393,7 +394,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 state.files.forEachIndexed { i, f ->
                     Row(Modifier.clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${f.filename} · ${fileSize(f.data.size.toLong())}", style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.widthIn(max = 180.dp))
+                        Text("${f.filename} · ${fileSize(f.data.size.toLong())}", style = MaterialTheme.typography.labelMedium, maxLines = textLines(1), overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.widthIn(max = 180.dp))
                         Icon(
                             if (f.spoiler) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(R.string.mark_spoiler),
                             Modifier.size(36.dp).clip(CircleShape).clickable { state.files[i] = f.copy(spoiler = !f.spoiler) }.padding(8.dp),
@@ -434,7 +435,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
                         enabled = canSend,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = CtrlColors.Text),
                         cursorBrush = SolidColor(CtrlColors.Accent),
-                        maxLines = 6,
+                        maxLines = textLines(6),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = if (prefs.enterSends) ImeAction.Send else ImeAction.Default),
                         keyboardActions = KeyboardActions(onSend = { send() }),
                         // Screen readers say what the field is for.

@@ -130,7 +130,7 @@ fun CtrlWordmark(name: String, modifier: Modifier = Modifier) {
 /** A mono section label: UPPERCASE, spaced out, muted. */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted) {
-    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text.uppercase(), style = CtrlType.Label, color = color, modifier = modifier, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
 }
 
 /** An 8dp status square: accent when active, grey when not. */
@@ -200,7 +200,7 @@ fun CtrlHeroCard(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, style = CtrlType.LabelStrong, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, style = CtrlType.LabelStrong, color = CtrlColors.Text, modifier = Modifier.weight(1f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             if (meta != null) Text(meta, style = CtrlType.LabelStrong, color = CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides CtrlColors.Text) {
@@ -333,7 +333,7 @@ fun CtrlButton(
             Icon(icon, null, Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

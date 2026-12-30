@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.home
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -352,18 +353,18 @@ fun MessageCard(s: Session, m: Message, showPlace: Boolean, modifier: Modifier =
     ) {
         if (showPlace) {
             val place = if (guild != null) "#${st.channelName(m.channelId)} · ${st.guilds[guild]?.name.orEmpty()}" else st.channelName(m.channelId)
-            Text(place, style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place, style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             UserAvatar(m.author, 28.dp)
             Spacer(Modifier.width(8.dp))
-            Text(st.displayName(guild, m.author.id), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(st.displayName(guild, m.author.id), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             Spacer(Modifier.width(8.dp))
             Text(Times.message(ctx, m.timeMs(), h24), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)
         }
         var text = Markdown.plain(Markdown.parse(m.content), st.names(guild))
         if (text.isBlank() && m.attachments.isNotEmpty()) text = m.attachments.joinToString(", ") { it.filename }
-        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 6, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(6), overflow = TextOverflow.Ellipsis)
     }
 }
 

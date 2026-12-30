@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.chat
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.common.rememberOnScreen
 import com.vknxworks.fluxctrl.ui.components.*
@@ -104,6 +105,8 @@ import com.vknxworks.fluxctrl.ui.theme.PulseColors
 import com.vknxworks.fluxctrl.ui.tick
 import com.vknxworks.fluxctrl.ui.toast
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 
 /** What's being written per channel, kept while FluxCtrl runs (leaving a chat for a profile keeps your draft). */
@@ -183,7 +186,7 @@ fun ChatScreen(channel: Long, around: Long) {
     val list = rememberLazyListState()
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var loadingOlder by remember { mutableStateOf(false) }
+    val older = remember(scope) { OlderLoad(scope) }
     var highlight by remember { mutableStateOf<Long?>(null) }
     var newAfter by remember(channel) { mutableStateOf(if (st.unread(channel)) st.lastRead(channel) else null) }
     var actions by remember { mutableStateOf<Message?>(null) }
@@ -303,15 +306,19 @@ fun ChatScreen(channel: Long, around: Long) {
     LaunchedEffect(nearTop, tick) {
         val cm = st.messages[channel] ?: return@LaunchedEffect
         val first = cm.list.firstOrNull { it.id != 0L } ?: return@LaunchedEffect
-        if (!nearTop || !cm.moreBefore || loadingOlder || loading) return@LaunchedEffect
-        loadingOlder = true
-        runCatching { s.rest.messages(channel, Around.Before(first.id), 50) }
-            .onSuccess { older ->
-                if (older.isEmpty()) cm.moreBefore = false else st.addMessages(channel, older, false, true, 50)
+        if (!nearTop || !cm.moreBefore || loading) return@LaunchedEffect
+        // In the page's own scope: a new message that comes in meanwhile doesn't call the load off.
+        older.start {
+            val got = runCatching { s.rest.messages(channel, Around.Before(first.id), 50) }
+            currentCoroutineContext().ensureActive()
+            // Another part of the channel was opened meanwhile: these don't belong before its messages.
+            val now = st.messages[channel]
+            if (now?.list?.firstOrNull { it.id != 0L }?.id != first.id) return@start
+            got.onSuccess { list ->
+                if (list.isEmpty()) now.moreBefore = false else st.addMessages(channel, list, false, true, 50)
                 s.emit(com.vknxworks.fluxctrl.data.flux.Change.Messages(channel, com.vknxworks.fluxctrl.data.flux.MsgChange.Many))
-            }
-            .onFailure { ctx.toast(ctx.humanize(it)) }
-        loadingOlder = false
+            }.onFailure { ctx.toast(ctx.humanize(it)) }
+        }
     }
     val atLatest = st.messages[channel]?.atLatest == true
     LaunchedEffect(atBottom, atLatest, tick) {
@@ -359,14 +366,14 @@ fun ChatScreen(channel: Long, around: Long) {
                 } else if (!ch.isPrivate()) Icon(channelIcon(ch), null, Modifier.size(20.dp), tint = CtrlColors.Muted)
                 Spacer(Modifier.width(8.dp))
                 Column {
-                    Text(st.channelName(channel), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(st.channelName(channel), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     val sub = when {
                         !ch.topic.isNullOrEmpty() -> com.vknxworks.fluxctrl.data.flux.Markdown.plain(com.vknxworks.fluxctrl.data.flux.Markdown.parse(ch.topic), st.names(guild))
                         ch.kind == ChannelType.DM -> ch.recipientIds.firstOrNull()?.let { ctx.statusName(st.statusOf(it)) }
                         ch.kind == ChannelType.GROUP_DM -> ctx.pl(ch.recipientIds.size + 1L, R.string.n_members_one, R.string.n_members_other)
                         else -> null
                     }
-                    if (sub != null) Text(sub.replace('\n', ' '), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (sub != null) Text(sub.replace('\n', ' '), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.width(8.dp))
@@ -399,7 +406,7 @@ fun ChatScreen(channel: Long, around: Long) {
                         // Not before the messages are drawn: alone for a moment, the list would stay with it, at the top of the chat.
                         if (cm != null && !cm.moreBefore && !loading && (rows.isNotEmpty() || cm.list.isEmpty())) item(key = "start") {
                             MessageView(com.vknxworks.fluxctrl.ui.channelIcon(ch), stringResource(R.string.start_of, st.channelName(channel)), modifier = Modifier.heightIn(max = 320.dp))
-                        } else if (loadingOlder) item(key = "older") { LoadingView() }
+                        } else if (older.running) item(key = "older") { LoadingView() }
                     }
                 }
             }
@@ -423,7 +430,7 @@ fun ChatScreen(channel: Long, around: Long) {
                     3 -> stringResource(R.string.typing_three, typingNames[0], typingNames[1], typingNames[2])
                     else -> stringResource(R.string.typing_many)
                 },
-                style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp),
             )
         }

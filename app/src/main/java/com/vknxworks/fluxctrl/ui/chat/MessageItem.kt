@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.chat
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.data.flux.ApiError
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
@@ -198,7 +199,7 @@ fun MessageItem(s: Session, m: Message, guild: Long?, grouped: Boolean, highligh
                     } ?: 0L
                     Text(
                         name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (colour != 0L) roleColor(colour) else CtrlColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = if (colour != 0L) roleColor(colour) else CtrlColors.Text, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false).combinedClickable(onLongClick = ::menu) { profile() },
                     )
                     if (m.author.bot || m.webhookId != null) {
@@ -206,7 +207,7 @@ fun MessageItem(s: Session, m: Message, guild: Long?, grouped: Boolean, highligh
                         Chip(stringResource(if (m.webhookId != null && !m.author.bot) R.string.tag_webhook else R.string.tag_app), CtrlColors.Accent, CtrlColors.OnAccent)
                     }
                     Spacer(Modifier.width(8.dp))
-                    if (m.id != 0L) Text(Times.message(ctx, m.timeMs(), prefs.clock24h), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (m.id != 0L) Text(Times.message(ctx, m.timeMs(), prefs.clock24h), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 }
             }
             Content(s, m, guild)
@@ -272,13 +273,13 @@ private fun ReplyLine(s: Session, m: Message, guild: Long?) {
         if (orig != null) {
             UserAvatar(orig.author, 16.dp)
             Spacer(Modifier.width(4.dp))
-            Text("@" + s.store.displayName(guild, orig.author.id), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("@" + s.store.displayName(guild, orig.author.id), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold), color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             var text = com.vknxworks.fluxctrl.data.flux.Markdown.plain(com.vknxworks.fluxctrl.data.flux.Markdown.parse(orig.content), s.store.names(guild))
             if (text.isBlank()) text = texts.getString(if (orig.attachments.isEmpty()) R.string.click_to_see else R.string.attachment)
-            Text(text.replace('\n', ' '), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(text.replace('\n', ' '), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         } else {
-            Text(stringResource(R.string.original_deleted), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.original_deleted), style = MaterialTheme.typography.labelMedium, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -320,17 +321,20 @@ private fun ColumnScope.Content(s: Session, m: Message, guild: Long?) {
     PollView(s, m)
     Reactions(s, m)
     m.thread?.let { th ->
-        Row(
+        // The number goes under the name when both don't fit beside each other.
+        FlowRow(
             Modifier.clip(RoundedCornerShape(10.dp)).background(PulseColors.Tile).clickable {
                 if (!s.store.channels.containsKey(th.id)) s.store.channels[th.id] = th
                 nav.navigate(ChatRoute(th.id))
             }.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(Icons.Outlined.AccountTree, null, Modifier.size(16.dp), tint = CtrlColors.Text)
-            Spacer(Modifier.width(6.dp))
-            Text(th.name.orEmpty(), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            Spacer(Modifier.width(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Outlined.AccountTree, null, Modifier.size(16.dp), tint = CtrlColors.Text)
+                Spacer(Modifier.width(6.dp))
+                Text(th.name.orEmpty(), style = MaterialTheme.typography.labelLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            }
             Text(ctx.pl(th.messageCount.toLong(), R.string.n_messages_one, R.string.n_messages_other), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)
         }
     }
@@ -425,7 +429,7 @@ private fun FileChip(a: Attachment, onSave: () -> Unit) {
         Icon(Icons.AutoMirrored.Outlined.InsertDriveFile, null, Modifier.size(28.dp), tint = CtrlColors.Text)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f, fill = false)) {
-            Text(a.filename, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            Text(a.filename, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(1), overflow = TextOverflow.MiddleEllipsis)
             Text(fileSize(a.size), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)
         }
         Spacer(Modifier.width(10.dp))
@@ -456,7 +460,7 @@ private fun AudioPlayer(s: Session, a: Attachment) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(if (voice) Icons.Outlined.Mic else Icons.Outlined.AudioFile, null, Modifier.size(20.dp), tint = CtrlColors.Text)
             Spacer(Modifier.width(8.dp))
-            Text(if (voice) stringResource(R.string.voice_message) else a.filename, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(if (voice) stringResource(R.string.voice_message) else a.filename, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(1), overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f, fill = false))
             a.durationSecs?.let { d ->
                 Spacer(Modifier.width(8.dp))
                 Text("%d:%02d".format(d.toLong() / 60, d.toLong() % 60), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)

@@ -4,6 +4,17 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.8 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- **Scrolling up in a chat keeps loading older messages when a new one comes in meanwhile.** Before, the new message called that load off, an error could show, and scrolling up loaded nothing more until the chat was opened again.
+- Switching between active and archived threads while they load no longer shows an error.
+- **"Custom status" shows every choice for when it clears.** 1 hour, 4 hours and today had no room on the line and couldn't be seen or tapped. The search page's chips for pictures, files and links wrap to the next line in the same way.
+- **With large text or the phone on its side, menus at the bottom of the screen scroll to their last row,** such as a voice channel's and "Custom status".
+- With large text, names of chats, channels and people, and settings, get more lines instead of ending in dots.
+
 ## v0.1.7 (2026-12-29)
 
 Checked before this release was published, with a made-up Fluxer server; no real one was contacted. On a Samsung Galaxy S9 and on an Android emulator, each with a build like the released one except that it can only reach the made-up server. On the Galaxy S9: updated from 0.1.6 with the app lock on, the PIN and the sign-in were kept; the lock was turned off and on again; "Try again" while something else was being typed sent the message that hadn't gone and left the text you were typing; a refused change to a message came back into the field and could be saved then. On the emulator: "Try again" for a message with a reply and a file, and while another message was being changed (0.1.6 mixed them up); a message whose answer got lost was in the chat once; one that hadn't gone was still there after a new connection and after the background, and "Try again" then sent it once; a status, a custom status and "Mark unread" that the server refused were taken back; "Mark unread" at the newest message stayed (0.1.6: read again in the same second), also after FluxCtrl had been in the background, after the connection had dropped and when a new message came in; a file from a message saved to a new place was whole, and it replaced an earlier file of the same name whole after Android had ended FluxCtrl while the place was being chosen; with the server refusing the file or switched off meanwhile FluxCtrl left no empty file; the letters in the status bar with a sheet open while the phone changed from dark to light; the pages and the question for signing out upright and on its side, in normal and in the largest text, the question also in German, French and Dutch. **Not tried:** a real Fluxer server, a real finger, a phone with full storage, and on the Galaxy S9 everything named here for the emulator only.

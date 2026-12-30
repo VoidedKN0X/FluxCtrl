@@ -1,5 +1,8 @@
 package com.vknxworks.fluxctrl.ui.screens
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -129,7 +132,7 @@ fun GuildScreen(guild: Long) {
                             ) {
                                 Icon(if (closed) Icons.Outlined.ChevronRight else Icons.Outlined.ExpandMore, null, Modifier.size(18.dp), tint = CtrlColors.Muted)
                                 Spacer(Modifier.width(6.dp))
-                                Text(cat.name.orEmpty().uppercase(), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = CtrlColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(cat.name.orEmpty().uppercase(), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                             }
                         }
                         if (!closed) {
@@ -177,7 +180,7 @@ private fun ChannelRow(s: Session, ch: Channel, indent: Boolean, onOpen: () -> U
             Row(Modifier.fillMaxWidth().padding(start = 52.dp, end = 16.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 st.user(v.userId)?.let { UserAvatar(it, 22.dp) }
                 Spacer(Modifier.width(8.dp))
-                Text(st.displayName(ch.guildId, v.userId), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                Text(st.displayName(ch.guildId, v.userId), style = MaterialTheme.typography.bodyMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (v.selfDeaf) Icon(Icons.Outlined.HeadsetOff, null, Modifier.size(16.dp), tint = CtrlColors.Muted)
                 else if (v.selfMute) Icon(Icons.Outlined.MicOff, null, Modifier.size(16.dp), tint = CtrlColors.Muted)
             }
@@ -211,7 +214,7 @@ private fun VoiceSheet(s: Session, channel: Long, onDismiss: () -> Unit) {
     val st = s.store
     val g = st.channels[channel]?.guildId
     CtrlBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = 20.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).navigationBarsPadding().padding(bottom = 20.dp)) {
             Text(st.channelName(channel), style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.size(10.dp))
 

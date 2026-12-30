@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui.screens
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -110,12 +111,15 @@ import com.vknxworks.fluxctrl.ui.theme.PulseColors
 import com.vknxworks.fluxctrl.ui.theme.glass
 import com.vknxworks.fluxctrl.ui.tick
 import com.vknxworks.fluxctrl.ui.toast
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-/** Two chips to pick one of (Active/Archived, Whole server/This channel). */
+/** Chips to pick one of (Active/Archived, Whole server/This channel). */
 @Composable
 fun <T> Chips(options: List<Pair<T, String>>, selected: T, modifier: Modifier = Modifier, onPick: (T) -> Unit) {
-    Row(modifier.padding(horizontal = Gutter, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Chips that don't fit beside each other go to the next line; in a Row the last ones got no room at all.
+    FlowRow(modifier.padding(horizontal = Gutter, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((v, label) in options) {
             val sel = v == selected
             Text(
@@ -149,7 +153,7 @@ private fun PostCard(s: Session, forum: Channel?, th: Channel, first: Message?) 
             UserAvatar(first.author, 22.dp)
             Spacer(Modifier.width(8.dp))
             val text = Markdown.plain(Markdown.parse(first.content), s.store.names(th.guildId))
-            Text(text.ifEmpty { first.author.displayName() }, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(text.ifEmpty { first.author.displayName() }, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(ctx.pl(th.messageCount.toLong(), R.string.n_messages_one, R.string.n_messages_other), style = MaterialTheme.typography.labelSmall, color = CtrlColors.Muted)
@@ -175,7 +179,10 @@ fun ForumScreen(channel: Long, threads: Boolean) {
     LaunchedEffect(archived, reload) {
         page = null
         error = null
-        runCatching { s.rest.threads(channel, archived, 0) }.onSuccess { page = it }.onFailure { error = ctx.humanize(it) }
+        val got = runCatching { s.rest.threads(channel, archived, 0) }
+        // Active or archived chosen meanwhile: that load goes on, this one ends without a message.
+        currentCoroutineContext().ensureActive()
+        got.onSuccess { page = it }.onFailure { error = ctx.humanize(it) }
     }
     DisposableEffectView(s, channel)
     Column(Modifier.fillMaxSize()) {

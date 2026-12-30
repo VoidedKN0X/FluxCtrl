@@ -1,5 +1,6 @@
 package com.vknxworks.fluxctrl.ui
 
+import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -315,7 +316,7 @@ fun UserAvatar(user: User, size: Dp, status: String? = null, modifier: Modifier 
         if (url != null) RemoteImage(url, Modifier.size(size).clip(CircleShape), maxPx = px)
         else Box(Modifier.size(size).clip(CircleShape).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
             // No picture: the initials, as FluxCtrl for Linux shows them.
-            Text(initials(user.displayName()).take(2).uppercase(), style = if (size < 36.dp) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText, maxLines = 1)
+            Text(initials(user.displayName()).take(2).uppercase(), style = if (size < 36.dp) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelLarge, color = CtrlColors.AccentText, maxLines = textLines(1))
         }
         if (status != null) {
             val d = (size.value * 0.32f).coerceAtLeast(10f).dp
@@ -336,7 +337,7 @@ fun GuildIcon(id: Long, name: String, icon: String?, size: Dp) {
         RemoteImage(guildIconUrl(s.ep, id, icon, 128), Modifier.size(size).clip(shape), maxPx = 128)
     } else {
         Box(Modifier.size(size).clip(shape).background(PulseColors.Tile), contentAlignment = Alignment.Center) {
-            Text(initials(name), style = MaterialTheme.typography.labelLarge, color = CtrlColors.Text, maxLines = 1)
+            Text(initials(name), style = MaterialTheme.typography.labelLarge, color = CtrlColors.Text, maxLines = textLines(1))
         }
     }
 }
@@ -353,7 +354,7 @@ fun CountBadge(n: Int, modifier: Modifier = Modifier) {
         modifier.widthIn(min = side).clip(RoundedCornerShape(50)).background(Color(0xFFF23F43)).padding(horizontal = 5.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(if (n > 99) "99+" else n.toString(), color = Color.White, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Clip)
+        Text(if (n > 99) "99+" else n.toString(), color = Color.White, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = textLines(1), overflow = TextOverflow.Clip)
     }
 }
 
@@ -361,7 +362,7 @@ fun CountBadge(n: Int, modifier: Modifier = Modifier) {
 @Composable
 fun Chip(text: String, color: Color = PulseColors.Tile, ink: Color = CtrlColors.Text, modifier: Modifier = Modifier) {
     Text(
-        text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        text, style = MaterialTheme.typography.labelSmall, color = ink, maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
         modifier = modifier.clip(RoundedCornerShape(6.dp)).background(color).border(1.dp, CtrlColors.Outline, RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }

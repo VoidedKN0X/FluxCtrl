@@ -1,5 +1,8 @@
 package com.vknxworks.fluxctrl.ui.settings
 
+import com.vknxworks.fluxctrl.ui.components.keyboardOnItsSide
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import com.vknxworks.fluxctrl.ui.components.textLines
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
@@ -231,6 +234,7 @@ private fun StatusSheet(s: Session, onDismiss: () -> Unit) {
 }
 
 /** Editing your custom status (text, an emoji, how long). */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomStatusSheet(s: Session, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
@@ -238,9 +242,9 @@ private fun CustomStatusSheet(s: Session, onDismiss: () -> Unit) {
     var emoji by remember { mutableStateOf(cur.emojiName) }
     var text by remember { mutableStateOf(cur.text) }
     var clearAfter by remember { mutableIntStateOf(0) }
-    CtrlBottomSheet(onDismissRequest = onDismiss) {
+    CtrlBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.custom_status), style = MaterialTheme.typography.titleLarge)
+            if (!keyboardOnItsSide()) Text(stringResource(R.string.custom_status), style = MaterialTheme.typography.titleLarge)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CtrlTextField(emoji, { emoji = it.take(8) }, Modifier.width(76.dp), placeholder = { Text("🙂") }, singleLine = true)
                 Spacer(Modifier.width(8.dp))

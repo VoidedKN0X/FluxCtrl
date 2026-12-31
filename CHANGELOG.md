@@ -8,7 +8,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ### Fixed
 - **With large text and the phone on its side, what you type in a chat can be read.** The keyboard left the message field only a strip of its height. The chat's title makes room for it while the keyboard is open.
-- **While you type a new post, "Post" stays in sight above the keyboard.** Its panel opens to its full height at once. Before, with the phone upright, the keyboard covered "Post", the tags and a part of the message.
+- **On its side, what you type to find people for a new message can be read.** The panel was half open then, with the keyboard over its field. The panels for an emoji, for your own status and for a new post open to their full height too.
 
 ## v0.1.8 (2026-12-30)
 

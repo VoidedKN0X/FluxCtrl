@@ -1,5 +1,8 @@
 package com.vknxworks.fluxctrl.ui.screens
 
+import com.vknxworks.fluxctrl.ui.components.keyboardOnItsSide
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
 import com.vknxworks.fluxctrl.ui.*
 import com.vknxworks.fluxctrl.ui.components.*
 import com.vknxworks.fluxctrl.ui.nav.*
@@ -153,6 +156,7 @@ fun SmallAction(icon: androidx.compose.ui.graphics.vector.ImageVector, label: St
  * Choose people: your friends first, then everyone FluxCtrl has seen (as Linux's picker), with search; [onPick] gets the
  * chosen ones.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PeoplePicker(s: Session, title: String, exclude: Set<Long> = emptySet(), button: String = stringResource(R.string.start), onDismiss: () -> Unit, onPick: (List<Long>) -> Unit) {
     val st = s.store
@@ -163,9 +167,9 @@ fun PeoplePicker(s: Session, title: String, exclude: Set<Long> = emptySet(), but
         val others = st.users.keys.filter { it != s.me() && it !in friends }.sortedBy { st.displayName(null, it).lowercase() }
         (friends + others).filter { it !in exclude && st.users[it]?.bot != true }.take(300)
     }
-    CtrlBottomSheet(onDismissRequest = onDismiss) {
+    CtrlBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().height(560.dp).navigationBarsPadding().padding(horizontal = 12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            if (!keyboardOnItsSide()) Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
             CtrlTextField(q, { q = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.search)) }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true)
             val shown = people.filter { q.isBlank() || st.displayName(null, it).lowercase().contains(q.lowercase()) || st.user(it)?.username?.contains(q.lowercase()) == true }
             LazyColumn(Modifier.weight(1f)) {

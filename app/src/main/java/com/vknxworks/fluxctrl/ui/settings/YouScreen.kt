@@ -241,7 +241,9 @@ private fun CustomStatusSheet(s: Session, onDismiss: () -> Unit) {
     val cur = s.store.settings.customStatus ?: UserSettings.CustomStatus()
     var emoji by remember { mutableStateOf(cur.emojiName) }
     var text by remember { mutableStateOf(cur.text) }
-    var clearAfter by remember { mutableIntStateOf(0) }
+    // A status that ends keeps its end until another one is chosen.
+    val ends = remember { cur.expiresAtMs.takeIf { it > Snowflake.nowMs() } }
+    var clearAfter by remember { mutableIntStateOf(if (ends != null) Times.KEPT else 0) }
     CtrlBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (!keyboardOnItsSide()) Text(stringResource(R.string.custom_status), style = MaterialTheme.typography.titleLarge)
@@ -251,12 +253,12 @@ private fun CustomStatusSheet(s: Session, onDismiss: () -> Unit) {
                 CtrlTextField(text, { text = it.take(128) }, Modifier.weight(1f), placeholder = { Text(stringResource(R.string.whats_up)) }, singleLine = true)
             }
             Chips(
-                listOf(0 to stringResource(R.string.dont_clear), 30 to stringResource(R.string.m30), 60 to stringResource(R.string.h1), 240 to stringResource(R.string.h4), 1440 to stringResource(R.string.today)),
+                listOfNotNull(ends?.let { Times.KEPT to Times.message(ctx, it, true) }, 0 to stringResource(R.string.dont_clear), 30 to stringResource(R.string.m30), 60 to stringResource(R.string.h1), 240 to stringResource(R.string.h4), Times.TODAY to stringResource(R.string.today)),
                 clearAfter, Modifier.padding(horizontal = 0.dp),
             ) { clearAfter = it }
             PillButton(stringResource(R.string.save), {
-                val expires = if (clearAfter > 0) Snowflake.nowMs() + clearAfter * 60_000L else 0
-                val cs = UserSettings.CustomStatus(text = text, emojiName = emoji, expiresAtMs = expires)
+                val expires = Times.statusEnd(clearAfter, Snowflake.nowMs(), ends ?: 0)
+                val cs = UserSettings.CustomStatus(text = text, emojiId = if (emoji == cur.emojiName) cur.emojiId else 0, emojiName = emoji, expiresAtMs = expires)
                 s.setCustomStatus(if (cs.text.isEmpty() && cs.emojiName.isEmpty()) null else cs) { ctx.toast(ctx.humanize(it)) }
                 onDismiss()
             }, Modifier.fillMaxWidth())

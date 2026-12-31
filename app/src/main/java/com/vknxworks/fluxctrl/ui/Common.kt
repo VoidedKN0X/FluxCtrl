@@ -195,6 +195,17 @@ object Times {
 
     fun date(ms: Long): String = longDate(ms)
 
+    /** When an own status goes away: [minutes] from [now], [TODAY] at the end of the day, [KEPT] as it was set [before], 0 never (0). */
+    fun statusEnd(minutes: Int, now: Long, before: Long, zone: ZoneId = ZoneId.systemDefault()): Long = when (minutes) {
+        0 -> 0L
+        KEPT -> before
+        TODAY -> Instant.ofEpochMilli(now).atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        else -> now + minutes * 60_000L
+    }
+
+    const val KEPT = -1
+    const val TODAY = 1440
+
     fun sameDay(a: Long, b: Long) = zoned(a).toLocalDate() == zoned(b).toLocalDate()
 
     /** A <t:…> timestamp in its style (t T d D f F R). */

@@ -4,6 +4,12 @@ What changed in each FluxCtrl release. Every release on the [Releases page](http
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v0.1.9 (2026-12-31)
+
+### Fixed
+- **With large text and the phone on its side, what you type in a chat can be read.** The keyboard left the message field only a strip of its height. The chat's title makes room for it while the keyboard is open.
+- **While you type a new post, "Post" stays in sight above the keyboard.** Its panel opens to its full height at once. Before, with the phone upright, the keyboard covered "Post", the tags and a part of the message.
+
 ## v0.1.8 (2026-12-30)
 
 Checked before this release was published, with test copies that can't use the internet and a made-up server on a computer, and without a crash of FluxCtrl. **On a Samsung Galaxy S9,** with copies shrunk like the released one: updated from 0.1.7 with the app lock on, where the PIN and the sign-in were kept; a message sent; the app lock turned off and on again, each with a restart; a chat at the largest text upright, and on its side at the largest and at the normal text. **On an Android emulator,** with copies that measure every page: German and French at the largest text upright, German on its side at the largest and at the normal text, with the menus, lists and questions open. Scrolling up in a chat while a new message comes in was tried there with 0.1.7 and 0.1.8, with a server that answers slowly. **Not tried:** a real Fluxer account, calls, and a real finger.

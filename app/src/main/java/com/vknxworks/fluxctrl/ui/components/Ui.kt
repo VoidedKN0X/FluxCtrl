@@ -78,8 +78,19 @@ import com.vknxworks.fluxctrl.ui.theme.CtrlColors
 import com.vknxworks.fluxctrl.ui.theme.CtrlShapes
 import com.vknxworks.fluxctrl.ui.theme.CtrlType
 import com.vknxworks.fluxctrl.ui.theme.Gutter
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 
 // ---------- Top bars ----------
+
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
 
 /**
  * Top bar for pushed screens: the square back button and the title in the system font. No colour fill.

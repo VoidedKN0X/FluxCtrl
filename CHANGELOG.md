@@ -9,6 +9,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 ### Fixed
 - **With large text and the phone on its side, what you type in a chat can be read.** The keyboard left the message field only a strip of its height. The chat's title makes room for it while the keyboard is open.
 - **With the phone on its side, what you type to find people for a new message, or an emoji, can be read.** The panels were half open then, with the keyboard over their fields. They open to their full height now, and so do the panels for your own status and for a new post.
+- **A note about someone keeps its full length when you change it, and it can be emptied.** It was cut to 40 signs at the first change, and "Save" was off while the field was empty. An invite link and a thread's name can be longer than 40 signs too.
+- With the phone on its side, the title of a sign-in page makes room for the field you type in.
 - **A status of your own that ends at a set time keeps that time when you change its text.** Before, saving it again made it stay for good. "Today" ends at midnight now, not 24 hours later, and an emoji of a community stays with it.
 
 ## v0.1.8 (2026-12-30)

@@ -459,9 +459,9 @@ fun ConfirmDialog(title: String, body: String, confirm: String, onDismiss: () ->
     )
 }
 
-/** Asks for a short name, e.g. when renaming something. */
+/** Asks for a line of text: at most [max] signs, but what was there already isn't cut. [mayBeEmpty]: emptying it is an answer too. */
 @Composable
-fun NameDialog(title: String, initial: String, confirm: String = stringResource(R.string.save), onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+fun NameDialog(title: String, initial: String, confirm: String = stringResource(R.string.save), max: Int = 100, mayBeEmpty: Boolean = false, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var text by remember { mutableStateOf(initial) }
     CtrlAlertDialog(
         onDismissRequest = onDismiss,
@@ -469,14 +469,14 @@ fun NameDialog(title: String, initial: String, confirm: String = stringResource(
         text = {
             CtrlTextField(
                 value = text,
-                onValueChange = { text = it.take(40) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                onValueChange = { text = it.take(maxOf(max, initial.length)) },
+                singleLine = !mayBeEmpty,
+                keyboardOptions = KeyboardOptions(capitalization = if (mayBeEmpty) KeyboardCapitalization.Sentences else KeyboardCapitalization.None, imeAction = if (mayBeEmpty) ImeAction.Default else ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text.trim()) }, enabled = text.isNotBlank()) { Text(confirm) }
+            TextButton(onClick = { onConfirm(text.trim()) }, enabled = mayBeEmpty || text.isNotBlank()) { Text(confirm) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel), color = CtrlColors.Text) } },
     )

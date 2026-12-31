@@ -223,7 +223,7 @@ fun JoinInvite(s: Session, initial: String?, onDismiss: () -> Unit) {
     var code by remember { mutableStateOf(initial?.let { inviteCode(it) }) }
     var preview by remember { mutableStateOf<Pair<String, Long?>?>(null) }
     if (code == null) {
-        NameDialog(stringResource(R.string.join_community), "", stringResource(R.string.continue_), onDismiss = onDismiss) { text ->
+        NameDialog(stringResource(R.string.join_community), "", stringResource(R.string.continue_), max = 2000, onDismiss = onDismiss) { text ->
             if (text.isBlank()) onDismiss() else code = inviteCode(text)
         }
         return

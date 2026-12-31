@@ -216,7 +216,7 @@ fun ProfileScreen(user: Long, guild: Long?) {
                     if (rel == 2) GroupRow(stringResource(R.string.unblock), icon = Icons.Outlined.Undo, onClick = { relation(false, null, R.string.unblocked) })
                     else GroupRow(stringResource(R.string.block), icon = Icons.Outlined.Block, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { blockAsk = true })
                 }
-                if (noteEdit) NameDialog(stringResource(R.string.your_note), st.notes[u.id].orEmpty(), onDismiss = { noteEdit = false }) { text ->
+                if (noteEdit) NameDialog(stringResource(R.string.your_note), st.notes[u.id].orEmpty(), max = 256, mayBeEmpty = true, onDismiss = { noteEdit = false }) { text ->
                     noteEdit = false
                     s.scope.launch { runCatching { s.rest.setNote(u.id, text.trim()) }.onSuccess { st.notes[u.id] = text.trim(); s.emit(Change.Settings) }.onFailure { ctx.toast(ctx.humanize(it)) } }
                 }

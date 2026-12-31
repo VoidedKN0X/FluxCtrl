@@ -261,7 +261,7 @@ suspend fun Rest.removeRelationship(user: Long) {
 }
 
 suspend fun Rest.setNote(user: Long, note: String) {
-    put("/users/@me/notes/$user", jsonOf("note" to note))
+    put("/users/@me/notes/$user", jsonOf("note" to note.ifEmpty { null }))
 }
 
 // ---------- Calls ----------

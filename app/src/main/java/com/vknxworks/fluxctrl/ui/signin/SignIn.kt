@@ -82,6 +82,7 @@ import com.vknxworks.fluxctrl.ui.components.CtrlTextField
 import com.vknxworks.fluxctrl.ui.components.Group
 import com.vknxworks.fluxctrl.ui.components.GroupRow
 import com.vknxworks.fluxctrl.ui.components.ScreenTopBar
+import com.vknxworks.fluxctrl.ui.components.keyboardOnItsSide
 import com.vknxworks.fluxctrl.ui.humanize
 import com.vknxworks.fluxctrl.ui.lock.GuardWindow
 import com.vknxworks.fluxctrl.ui.nav.IpAuthRoute
@@ -172,7 +173,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, keyb
 private fun Page(title: String?, content: @Composable () -> Unit) {
     GuardWindow(true)
     Column(Modifier.fillMaxSize().imePadding()) {
-        if (title != null) ScreenTopBar(title)
+        if (keyboardOnItsSide()) Spacer(Modifier.statusBarsPadding()) else if (title != null) ScreenTopBar(title)
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) { content() }
     }
 }

@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -329,7 +330,7 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (suggestions.isNotEmpty() && canSend) {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 240.dp).clip(RoundedCornerShape(18.dp)).background(PulseColors.Card).border(1.dp, CtrlColors.Outline, RoundedCornerShape(18.dp))) {
+            LazyColumn(Modifier.weight(1f, fill = false).fillMaxWidth().heightIn(max = 240.dp).clip(RoundedCornerShape(18.dp)).background(PulseColors.Card).border(1.dp, CtrlColors.Outline, RoundedCornerShape(18.dp))) {
                 items(suggestions) { sg ->
                     Row(
                         Modifier.fillMaxWidth().clickable {
@@ -373,34 +374,39 @@ fun Composer(s: Session, state: ComposerState, onSent: () -> Unit) {
             }
         }
         val reply = state.reply
-        if (reply != null || state.editing != null) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                val mine = reply?.author?.id == s.me()
-                Text(
-                    if (reply != null) stringResource(R.string.replying_to, st.displayName(guild, reply.author.id)) else stringResource(R.string.editing_message),
-                    style = MaterialTheme.typography.labelLarge, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
-                )
-                if (reply != null && !mine) {
-                    Text(
-                        "@", style = MaterialTheme.typography.labelLarge, color = if (state.mention) CtrlColors.OnAccent else CtrlColors.Muted,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (state.mention) CtrlColors.Accent else PulseColors.Tile).clickable { state.mention = !state.mention }.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Icon(Icons.Outlined.Close, stringResource(R.string.cancel), Modifier.size(32.dp).clip(CircleShape).clickable { state.cancel() }.padding(6.dp), tint = CtrlColors.Muted)
-            }
-        }
-        if (state.files.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                state.files.forEachIndexed { i, f ->
-                    Row(Modifier.clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${f.filename} · ${fileSize(f.data.size.toLong())}", style = MaterialTheme.typography.labelMedium, maxLines = textLines(1), overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.widthIn(max = 180.dp))
-                        Icon(
-                            if (f.spoiler) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(R.string.mark_spoiler),
-                            Modifier.size(36.dp).clip(CircleShape).clickable { state.files[i] = f.copy(spoiler = !f.spoiler) }.padding(8.dp),
-                            tint = if (f.spoiler) CtrlColors.AccentText else CtrlColors.Muted,
+        if (reply != null || state.editing != null || state.files.isNotEmpty()) {
+            // The field gets its room first, and these take what is left and scroll: with large text on a phone on its side they pushed it behind the keyboard.
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (reply != null || state.editing != null) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val mine = reply?.author?.id == s.me()
+                        Text(
+                            if (reply != null) stringResource(R.string.replying_to, st.displayName(guild, reply.author.id)) else stringResource(R.string.editing_message),
+                            style = MaterialTheme.typography.labelLarge, color = CtrlColors.Muted, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                         )
-                        Icon(Icons.Outlined.Close, stringResource(R.string.remove), Modifier.size(36.dp).clip(CircleShape).clickable { state.files.removeAt(i) }.padding(8.dp), tint = CtrlColors.Muted)
+                        if (reply != null && !mine) {
+                            Text(
+                                "@", style = MaterialTheme.typography.labelLarge, color = if (state.mention) CtrlColors.OnAccent else CtrlColors.Muted,
+                                modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (state.mention) CtrlColors.Accent else PulseColors.Tile).clickable { state.mention = !state.mention }.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                            Spacer(Modifier.width(6.dp))
+                        }
+                        Icon(Icons.Outlined.Close, stringResource(R.string.cancel), Modifier.size(32.dp).clip(CircleShape).clickable { state.cancel() }.padding(6.dp), tint = CtrlColors.Muted)
+                    }
+                }
+                if (state.files.isNotEmpty()) {
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        state.files.forEachIndexed { i, f ->
+                            Row(Modifier.clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile).padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${f.filename} · ${fileSize(f.data.size.toLong())}", style = MaterialTheme.typography.labelMedium, maxLines = textLines(1), overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.widthIn(max = 180.dp))
+                                Icon(
+                                    if (f.spoiler) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, stringResource(R.string.mark_spoiler),
+                                    Modifier.size(36.dp).clip(CircleShape).clickable { state.files[i] = f.copy(spoiler = !f.spoiler) }.padding(8.dp),
+                                    tint = if (f.spoiler) CtrlColors.AccentText else CtrlColors.Muted,
+                                )
+                                Icon(Icons.Outlined.Close, stringResource(R.string.remove), Modifier.size(36.dp).clip(CircleShape).clickable { state.files.removeAt(i) }.padding(8.dp), tint = CtrlColors.Muted)
+                            }
+                        }
                     }
                 }
             }

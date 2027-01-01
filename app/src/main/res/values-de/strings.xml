@@ -464,6 +464,8 @@
     <string name="friend_request_sent">Freundschaftsanfrage gesendet</string>
     <string name="no_such_username">Niemand hat hier diesen Benutzernamen.</string>
     <string name="remove_friend">Freund entfernen</string>
+    <string name="remove_friend_q">Diesen Freund entfernen?</string>
+    <string name="remove_friend_body">Um wieder befreundet zu sein, muss eine neue Freundschaftsanfrage gesendet werden.</string>
     <string name="friend_removed">Freund entfernt</string>
     <string name="block">Blockieren</string>
     <string name="block_q">Diese Person blockieren?</string>

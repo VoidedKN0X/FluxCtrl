@@ -493,6 +493,8 @@
     <string name="friend_request_sent">Friend request sent</string>
     <string name="no_such_username">Nobody has that username here.</string>
     <string name="remove_friend">Remove friend</string>
+    <string name="remove_friend_q">Remove this friend?</string>
+    <string name="remove_friend_body">To be friends again, one of you has to send a new friend request.</string>
     <string name="friend_removed">Friend removed</string>
     <string name="block">Block</string>
     <string name="block_q">Block this person?</string>

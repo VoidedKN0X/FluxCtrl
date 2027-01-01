@@ -198,6 +198,7 @@ fun ProfileScreen(user: Long, guild: Long?) {
                 val rel = st.relationships[u.id]?.kind ?: 0
                 var noteEdit by remember { mutableStateOf(false) }
                 var blockAsk by remember { mutableStateOf(false) }
+                var removeAsk by remember { mutableStateOf(false) }
                 fun relation(put: Boolean, type: Int?, done: Int) {
                     s.scope.launch { runCatching { if (put) s.rest.putRelationship(u.id, type) else s.rest.removeRelationship(u.id) }.onSuccess { ctx.toast(done) }.onFailure { ctx.toast(ctx.humanize(it)) } }
                 }
@@ -211,7 +212,7 @@ fun ProfileScreen(user: Long, guild: Long?) {
                         0 -> GroupRow(stringResource(R.string.add_friend), icon = Icons.Outlined.PersonAdd, onClick = { relation(true, null, R.string.friend_request_sent) })
                         3 -> GroupRow(stringResource(R.string.accept_friend), icon = Icons.Outlined.PersonAdd, onClick = { relation(true, null, R.string.friends_now) })
                         4 -> GroupRow(stringResource(R.string.cancel_request), icon = Icons.Outlined.PersonRemove, onClick = { relation(false, null, R.string.request_cancelled) })
-                        1 -> GroupRow(stringResource(R.string.remove_friend), icon = Icons.Outlined.PersonRemove, onClick = { relation(false, null, R.string.friend_removed) })
+                        1 -> GroupRow(stringResource(R.string.remove_friend), icon = Icons.Outlined.PersonRemove, onClick = { removeAsk = true })
                     }
                     if (rel == 2) GroupRow(stringResource(R.string.unblock), icon = Icons.Outlined.Undo, onClick = { relation(false, null, R.string.unblocked) })
                     else GroupRow(stringResource(R.string.block), icon = Icons.Outlined.Block, iconTint = CtrlColors.Error, titleColor = CtrlColors.Error, onClick = { blockAsk = true })
@@ -219,6 +220,10 @@ fun ProfileScreen(user: Long, guild: Long?) {
                 if (noteEdit) NameDialog(stringResource(R.string.your_note), st.notes[u.id].orEmpty(), max = 256, mayBeEmpty = true, onDismiss = { noteEdit = false }) { text ->
                     noteEdit = false
                     s.scope.launch { runCatching { s.rest.setNote(u.id, text.trim()) }.onSuccess { st.notes[u.id] = text.trim(); s.emit(Change.Settings) }.onFailure { ctx.toast(ctx.humanize(it)) } }
+                }
+                if (removeAsk) ConfirmDialog(stringResource(R.string.remove_friend_q), stringResource(R.string.remove_friend_body), stringResource(R.string.remove_friend), { removeAsk = false }) {
+                    removeAsk = false
+                    relation(false, null, R.string.friend_removed)
                 }
                 if (blockAsk) ConfirmDialog(stringResource(R.string.block_q), stringResource(R.string.block_body), stringResource(R.string.block), { blockAsk = false }) {
                     blockAsk = false

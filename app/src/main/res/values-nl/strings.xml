@@ -460,6 +460,8 @@
     <string name="friend_request_sent">Vriendschapsverzoek verstuurd</string>
     <string name="no_such_username">Niemand heeft hier die gebruikersnaam.</string>
     <string name="remove_friend">Vriend verwijderen</string>
+    <string name="remove_friend_q">Deze vriend verwijderen?</string>
+    <string name="remove_friend_body">Om weer vrienden te zijn, moet een van jullie een nieuw vriendschapsverzoek sturen.</string>
     <string name="friend_removed">Vriend verwijderd</string>
     <string name="block">Blokkeren</string>
     <string name="block_q">Deze persoon blokkeren?</string>

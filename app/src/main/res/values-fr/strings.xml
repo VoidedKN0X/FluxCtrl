@@ -464,6 +464,8 @@
     <string name="friend_request_sent">Demande d\'ami envoyée</string>
     <string name="no_such_username">Personne n\'a ce nom d\'utilisateur ici.</string>
     <string name="remove_friend">Retirer l\'ami</string>
+    <string name="remove_friend_q">Retirer cet ami ?</string>
+    <string name="remove_friend_body">Pour redevenir amis, l\'un de vous devra envoyer une nouvelle demande d\'ami.</string>
     <string name="friend_removed">Ami retiré</string>
     <string name="block">Bloquer</string>
     <string name="block_q">Bloquer cette personne ?</string>

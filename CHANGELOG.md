@@ -6,10 +6,11 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v0.1.10 (2027-01-01)
 
-Checked before this release was published, with a made-up Fluxer server, with builds shrunk like the released one that could reach only that server, and without a crash. **On a Samsung Galaxy S9:** updated from 0.1.9 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the tallest panel in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back; and a friend removed, after Cancel had kept them. Not tried: a real Fluxer server and a real fingerprint.
+Checked before this release was published, with a made-up Fluxer server, with builds shrunk like the released one that could reach only that server, and without a crash. **On a Samsung Galaxy S9:** updated from 0.1.9 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the tallest panel in six text sizes on its side and in three upright: opened, an entry tapped, scrolled to its last line and closed with Back; and a friend removed, after Cancel had kept them; and a message typed on its side in English at normal text size and in German at the largest, plain, as an answer with a file, and with the list of names open. Not tried: a real Fluxer server and a real fingerprint.
 
 ### Fixed
 - **FluxCtrl asks before it removes a friend.** One tap was enough before, and only a new friend request brings a friend back.
+- **With large text on a phone on its side, the message field stays in sight above the keyboard.** When you answered a message with a file attached, the lines above the field pushed it behind the keyboard. Those lines scroll now.
 - **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. FluxCtrl has the same kind of panel; a narrow strip above it stays free now.
 
 ## v0.1.9 (2026-12-31)
